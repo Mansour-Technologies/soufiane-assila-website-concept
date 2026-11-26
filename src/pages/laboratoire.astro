@@ -12,7 +12,8 @@ const signs = Array.from({ length: 5 }, (_, i) => 300 + i * 10);
     </div>
   </header>
 
-  <section class="wrap lab" data-rc data-mode="charge" data-running="false" aria-label="Simulateur du circuit RC">
+  <div class="wrap lab-wrap">
+  <section class="lab" data-rc data-mode="charge" data-running="false" aria-label="Simulateur du circuit RC">
       <figure class="circuit" aria-labelledby="circ-cap">
         <svg viewBox="0 0 370 240" role="img" aria-labelledby="circ-t circ-d">
           <title id="circ-t">Schéma du circuit RC</title>
@@ -124,6 +125,8 @@ const signs = Array.from({ length: 5 }, (_, i) => 300 + i * 10);
     </dl>
   </section>
 
+  </div>
+
   <section class="section explain" aria-labelledby="ex-t">
     <div class="wrap explain__grid">
       <header>
@@ -165,9 +168,9 @@ const signs = Array.from({ length: 5 }, (_, i) => 300 + i * 10);
 
 <style>
   .lab-head { border-bottom: 0; padding-top: clamp(2rem, 1.5rem + 2vw, 3.5rem); padding-bottom: clamp(1.5rem, 1rem + 1.5vw, 2.5rem); }
-  .lab { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-areas: 'circuit controls' 'graph controls' 'ro controls'; grid-template-rows: auto auto 1fr; gap: 0; border: 1px solid var(--ink); background: var(--paper); margin-bottom: var(--section); }
-  .circuit { grid-area: circuit; border-right: 1px solid var(--ink); min-width: 0; margin: 0; padding: 1.25rem 1.5rem 1rem; border-bottom: 1px solid var(--rule); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 20px 20px; }
-  .circuit svg { width: 100%; max-width: 440px; max-height: 190px; margin-inline: auto; height: auto; overflow: visible; }
+  .lab { display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-areas: 'graph circuit' 'graph controls' 'ro controls'; grid-template-rows: auto auto 1fr; gap: 0; border: 1px solid var(--ink); background: var(--paper); margin-bottom: var(--section); }
+  .circuit { grid-area: circuit; border-left: 1px solid var(--ink); min-width: 0; margin: 0; padding: 1.25rem 1.5rem 1rem; border-bottom: 1px solid var(--rule); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 20px 20px; }
+  .circuit svg { width: 100%; max-width: 440px; margin-inline: auto; height: auto; overflow: visible; }
   .wire path, .gen line, .plate, .blade { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .gen .thick { stroke-width: 4; }
   .plate { stroke-width: 3.2; }
@@ -189,18 +192,18 @@ const signs = Array.from({ length: 5 }, (_, i) => 300 + i * 10);
   [data-mode='decharge'] .pos-2 { display: inline; }
   .circuit figcaption { text-align: center; margin-top: .5rem; }
 
-  .graph { grid-area: graph; border-right: 1px solid var(--ink); padding: 1rem 1.5rem .5rem; display: grid; gap: .5rem; align-content: start; min-width: 0; }
+  .graph { grid-area: graph; padding: 1rem 1.5rem .5rem; display: grid; gap: .5rem; align-content: start; min-width: 0; }
   .graph__head { display: flex; justify-content: space-between; }
   .graph__speed { color: var(--electric); }
-  canvas { width: 100%; height: clamp(240px, 32vw, 380px); touch-action: pan-y; }
-  .ro { grid-area: ro; border-right: 1px solid var(--ink); padding: 0 1.5rem 1.25rem; align-self: stretch; display: grid; align-content: start; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0; margin: 0; }
+  canvas { width: 100%; height: clamp(240px, 34vw, 460px); touch-action: pan-y; }
+  .ro { grid-area: ro; padding: 0 1.5rem 1.25rem; align-self: stretch; display: grid; align-content: start; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0; margin: 0; }
   .ro div:nth-child(-n+7) { border-top: 0; }
   .ro::before { content: ''; grid-column: 1 / -1; border-top: 1px solid var(--ink); }
   .ro div { padding: .6rem .5rem .6rem 0; border-bottom: 1px solid var(--rule); }
   .ro dt { font-family: var(--serif); font-size: .95rem; color: var(--ink-soft); }
   .ro dd { margin: 0; font-family: var(--mono); font-size: .95rem; font-variant-numeric: tabular-nums; }
 
-  .lab__controls { grid-area: controls; padding: 1.5rem; display: grid; gap: 1.4rem; align-content: start; }
+  .lab__controls { grid-area: controls; border-left: 1px solid var(--ink); padding: 1.5rem; display: grid; gap: 1.4rem; align-content: start; }
   .mode { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
   .mode legend { margin-bottom: .6rem; }
   .mode label { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid var(--ink); cursor: pointer; font-weight: 600; }
@@ -231,13 +234,14 @@ const signs = Array.from({ length: 5 }, (_, i) => 300 + i * 10);
   [data-play][aria-pressed='true'] { --bg: var(--electric); }
 
   @media (max-width: 1000px) {
-    .lab { grid-template-columns: 1fr; grid-template-areas: 'graph' 'controls' 'circuit' 'ro'; grid-template-rows: none; margin-inline: var(--gutter); width: auto; padding: 0; }
-    .circuit, .graph, .ro { border-right: 0; }
+    .lab { grid-template-columns: 1fr; grid-template-areas: 'graph' 'controls' 'circuit' 'ro'; grid-template-rows: none; }
+    .circuit, .lab__controls { border-left: 0; }
     .lab__controls { border-block: 1px solid var(--ink); }
     .ro { padding-top: 1rem; }
   }
   @media (max-width: 560px) {
-    .lab { margin-inline: 0; border-inline: 0; }
+    .lab-wrap { padding-inline: 0; }
+    .lab { border-inline: 0; }
     .circuit, .graph, .lab__controls, .ro { padding-inline: var(--gutter); }
     .ro { grid-template-columns: 1fr 1fr; }
   }

@@ -9,7 +9,8 @@ import { url } from '../../lib/url';
     <div class="wrap">
       <span class="label label--accent">Catalogue · {courses.length} chapitres</span>
       <h1>Les cours, chapitre par chapitre.</h1>
-      <p class="lede">Filtrez par niveau, par matière ou par thème. Les niveaux et thèmes reprennent les leçons publiées sur la chaîne officielle ; les résumés sont des exemples rédigés pour cette démonstration.</p>
+      <p class="lede">Filtrez par niveau, par matière ou par thème — ou cherchez directement une notion.</p>
+      <p class="head-note"><span class="demo-tag">démo</span> Niveaux et thèmes repris des leçons publiées sur la chaîne officielle ; résumés rédigés pour cette démonstration.</p>
     </div>
   </header>
 
@@ -91,6 +92,7 @@ import { url } from '../../lib/url';
 </Base>
 
 <style>
+  .head-note { margin-top: 1rem; font-size: .85rem; color: var(--muted); max-width: 60ch; }
   .catalog { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: clamp(2rem, 1rem + 3vw, 4.5rem); padding-block: clamp(2rem, 1.5rem + 2vw, 3.5rem) var(--section); }
   .filters { position: sticky; top: 6rem; align-self: start; display: grid; gap: 1.75rem; }
   fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
