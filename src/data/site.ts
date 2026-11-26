@@ -83,21 +83,21 @@ export const posters = {
   hero: {
     id: 'hdUMBVEEjJE',
     title: 'Mouvement des planètes & satellites — Cours détaillé + astuces BAC',
-    img: 'https://i.ytimg.com/vi/hdUMBVEEjJE/maxresdefault.jpg',
+    img: 'https://i.ytimg.com/vi_webp/hdUMBVEEjJE/maxresdefault.webp',
     duration: '36 min',
     level: '2BAC',
   },
   portrait: {
     id: '-tyoYiluj7g',
     title: 'Électrolyse — Cours détaillé + méthode BAC',
-    img: 'https://i.ytimg.com/vi/-tyoYiluj7g/maxresdefault.jpg',
+    img: 'https://i.ytimg.com/vi_webp/-tyoYiluj7g/maxresdefault.webp',
     duration: '18 min',
     level: '2BAC',
   },
   board: {
     id: 'QfYfxzbBong',
     title: 'Électricité 2BAC — Live Instagram replay',
-    img: 'https://i.ytimg.com/vi/QfYfxzbBong/hq3.jpg',
+    img: 'https://i.ytimg.com/vi_webp/QfYfxzbBong/hq3.webp',
     duration: '2 h 13',
     level: '2BAC',
   },
@@ -112,6 +112,7 @@ export const videos = [
   { id: 'C5E5nv6cJrA', title: 'Ondes mécaniques progressives — Live', ar: '', level: '2BAC', duration: '1 h 10', kind: 'Live Instagram' },
 ] as const;
 
-export const ytThumb = (id: string, q: 'hqdefault' | 'mqdefault' | 'maxresdefault' = 'hqdefault') => `https://i.ytimg.com/vi/${id}/${q}.jpg`;
+/** YouTube's own WebP thumbnails (lighter than JPEG); sddefault is 4:3 letterboxed, cropped by a 16:9 frame. */
+export const ytThumb = (id: string, q: 'sddefault' | 'maxresdefault' = 'maxresdefault') => `https://i.ytimg.com/vi_webp/${id}/${q}.webp`;
 
 export const theme = { colorNight: '#070F2B' };

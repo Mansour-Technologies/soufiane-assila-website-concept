@@ -151,11 +151,12 @@ p, ul, ol, figure, blockquote { margin: 0; }
 .poster__play {
   position: absolute; z-index: 3; display: inline-flex; align-items: center; gap: .6rem; padding: .5rem .9rem .5rem .5rem;
   background: var(--red); color: #fff; border-radius: 999px; font-weight: 750; font-size: .875rem; line-height: 1.1; text-align: left;
-  box-shadow: 0 10px 30px -10px rgba(217,35,46,.8);
+  box-shadow: 0 10px 30px -10px rgba(217,35,46,.8); pointer-events: none;
   transition: transform var(--dur) var(--spring);
 }
 .poster__play i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: var(--red); flex: none; }
-.poster__btn:hover .poster__play { transform: scale(1.06); }
+.poster:hover .poster__play, .poster:focus-within .poster__play { transform: scale(1.06); }
+.poster.is-playing .poster__play, .poster.is-playing .poster__credit { display: none; }
 .poster__credit { position: absolute; z-index: 3; font-size: .6875rem; line-height: 1.3; color: rgba(238,241,251,.88); text-shadow: 0 1px 3px rgba(0,0,0,.7); pointer-events: none; }
 .poster iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; z-index: 4; }
 /* Fallback when the YouTube image cannot load: typographic panel, still the play control */

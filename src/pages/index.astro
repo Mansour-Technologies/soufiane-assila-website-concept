@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Poster from '../components/Poster.astro';
-import { identity, links, levels, videos, posters, voice, whatsappHref } from '../data/site';
+import { identity, links, levels, videos, posters, voice, whatsappHref, ytThumb } from '../data/site';
 import { url } from '../lib/url';
 
 /** Hand-drawn marker line (his whiteboard's red column dividers), deterministic jitter. */
@@ -185,7 +185,7 @@ const flag = `<svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect wid
       </div>
 
       <article class="vfeat" data-reveal>
-        <Poster class="vfeat__poster" id={feature.id} title={feature.title} img={`https://i.ytimg.com/vi/${feature.id}/maxresdefault.jpg`} play="Lire" meta={feature.duration} credit="br" />
+        <Poster class="vfeat__poster" id={feature.id} title={feature.title} img={ytThumb(feature.id)} play="Lire" meta={feature.duration} credit="br" />
         <div class="vfeat__txt">
           <p class="vtag"><span class="sticker">{feature.level}</span> {feature.kind} · le plus récent</p>
           <h3>{feature.title}</h3>
@@ -197,7 +197,7 @@ const flag = `<svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect wid
       <ul class="vrail" aria-label="Autres cours">
         {more.map((v, i) => (
           <li class="vcard" data-reveal style={`--d:${i * 90}ms`}>
-            <Poster class="vcard__poster" id={v.id} title={v.title} img={`https://i.ytimg.com/vi/${v.id}/maxresdefault.jpg`} play="Lire" meta={v.duration} credit="none" />
+            <Poster class="vcard__poster" id={v.id} title={v.title} img={ytThumb(v.id, 'sddefault')} play="Lire" meta={v.duration} credit="none" />
             <p class="vtag"><span class="sticker">{v.level}</span> {v.kind}</p>
             <h3>{v.title}</h3>
             <p class="vcard__credit">Image : vidéo officielle YouTube — {identity.channel} · <a href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noopener">YouTube<span class="sr-only"> (nouvel onglet)</span> ↗</a></p>
