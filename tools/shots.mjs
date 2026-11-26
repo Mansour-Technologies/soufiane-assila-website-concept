@@ -18,7 +18,7 @@ const shot = async (name, path, vp, opts = {}, before) => {
 const D = { width: 1440, height: 900 }, M = { width: 375, height: 812 };
 const only = process.env.ONLY?.split(',');
 // full-page captures: scroll through so reveal-on-scroll sections are shown
-async function revealAll(p) { await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } window.scrollTo(0, 0); }); await p.waitForTimeout(900); }
+async function revealAll(p) { await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 80)); } window.scrollTo({ top: 0, behavior: 'instant' }); }); await p.waitForTimeout(900); }
 const jobs = [
   ['desktop-home', '', D],
   ['mobile-home', '', M],
