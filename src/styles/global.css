@@ -143,7 +143,7 @@ p, ul, ol, figure, blockquote { margin: 0; }
 .btn--red:hover { box-shadow: 0 8px 0 -1px #8f141c; }
 
 /* Official YouTube poster: always the play control of its own video */
-.poster { position: relative; isolation: isolate; overflow: hidden; background: var(--night-2); }
+.poster { position: relative; isolation: isolate; overflow: hidden; overflow: clip; background: var(--night-2); }
 .poster__btn { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; display: block; }
 .poster__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
 .poster__btn:hover .poster__img, .poster__btn:focus-visible .poster__img { transform: scale(1.03); }
