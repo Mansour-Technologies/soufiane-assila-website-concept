@@ -1,11 +1,6 @@
 ---
 import { nav, identity, links } from '../data/site';
 import { url } from '../lib/url';
-const path = Astro.url.pathname.replace(/\/+$/, '/') ;
-const isActive = (href: string) => {
-  const full = url(href);
-  return href === '' ? path === full : path.startsWith(full);
-};
 ---
 <header class="site-header" data-header>
   <div class="wrap bar">
@@ -21,7 +16,7 @@ const isActive = (href: string) => {
     <nav class="nav" aria-label="Navigation principale">
       <ul>
         {nav.map((n) => (
-          <li><a href={url(n.href)} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a></li>
+          <li><a href={url(`#${n.id}`)} data-spy={n.id}>{n.label}</a></li>
         ))}
       </ul>
     </nav>
@@ -39,7 +34,7 @@ const isActive = (href: string) => {
       <ol class="drawer__list">
         {nav.map((n, i) => (
           <li>
-            <a href={url(n.href)} aria-current={isActive(n.href) ? 'page' : undefined}>
+            <a href={url(`#${n.id}`)} data-drawer-link>
               <span class="drawer__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
               {n.label}
             </a>
@@ -72,15 +67,15 @@ const isActive = (href: string) => {
   .nav ul { display: flex; gap: clamp(0.9rem, 0.4rem + 1vw, 1.75rem); list-style: none; margin: 0; padding: 0; }
   .nav a { font-size: 0.9rem; font-weight: 500; text-decoration: none; padding-block: 0.5rem; position: relative; color: var(--ink-soft); }
   .nav a:hover { color: var(--ink); }
-  .nav a[aria-current='page'] { color: var(--ink); }
-  .nav a[aria-current='page']::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--electric); }
+  .nav a.is-current { color: var(--ink); }
+  .nav a.is-current::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--electric); }
 
   .menu-btn { display: none; align-items: center; gap: 0.7rem; min-height: 44px; padding: 0 0.25rem 0 0.75rem; background: none; border: 1px solid var(--rule-strong); border-radius: var(--radius); cursor: pointer; font-weight: 600; font-size: 0.9rem; }
   .menu-btn__icon { display: grid; gap: 5px; width: 28px; padding: 0 6px 0 0; }
   .menu-btn__icon i { display: block; height: 1.5px; background: currentColor; }
   .menu-btn__icon i:last-child { width: 60%; justify-self: end; }
 
-  @media (max-width: 1080px) {
+  @media (max-width: 1120px) {
     .nav { display: none; }
     .menu-btn { display: inline-flex; }
   }
@@ -102,7 +97,6 @@ const isActive = (href: string) => {
     font-family: var(--serif); font-size: clamp(1.75rem, 1.2rem + 3vw, 2.5rem); line-height: 1.1; text-decoration: none; color: #eef1f7;
     border-bottom: 1px solid rgba(255,255,255,.08);
   }
-  .drawer__list a[aria-current='page'] { color: var(--electric-on-dark); }
   .drawer__list a:hover { color: var(--electric-on-dark); }
   .drawer__num { font-family: var(--mono); font-size: 0.75rem; color: #8c97b0; letter-spacing: .1em; min-width: 2ch; }
   .drawer__foot { display: flex; gap: 1.5rem; flex-wrap: wrap; padding: 1.5rem 0 2rem; font-size: .95rem; }
@@ -121,9 +115,10 @@ const isActive = (href: string) => {
       closeBtn.focus();
     });
     closeBtn.addEventListener('click', close);
+    drawer.querySelectorAll('[data-drawer-link]').forEach((a) => a.addEventListener('click', () => { drawer.close(); }));
     drawer.addEventListener('close', () => {
       openBtn.setAttribute('aria-expanded', 'false');
-      openBtn.focus();
+      if (!location.hash || document.activeElement === document.body || drawer.contains(document.activeElement)) openBtn.focus({ preventScroll: true });
     });
     drawer.addEventListener('click', (e) => {
       if (e.target === drawer) close();
@@ -137,6 +132,15 @@ const isActive = (href: string) => {
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     });
-    window.matchMedia('(min-width: 1081px)').addEventListener('change', (m) => { if (m.matches && drawer.open) close(); });
+    // scroll-spy (visual only)
+    const spy = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-spy]'));
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        spy.forEach((a) => a.classList.toggle('is-current', a.dataset.spy === e.target.id));
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    spy.forEach((a) => { const t = document.getElementById(a.dataset.spy!); if (t) io.observe(t); });
+    window.matchMedia('(min-width: 1121px)').addEventListener('change', (m) => { if (m.matches && drawer.open) close(); });
   }
 </script>

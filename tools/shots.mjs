@@ -17,25 +17,20 @@ const shot = async (name, path, vp, opts = {}, before) => {
 };
 const D = { width: 1440, height: 900 }, M = { width: 375, height: 812 };
 const only = process.env.ONLY?.split(',');
+// full-page captures: scroll through so reveal-on-scroll sections are shown
+async function revealAll(p) { await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } window.scrollTo(0, 0); }); await p.waitForTimeout(900); }
 const jobs = [
   ['desktop-home', '', D],
   ['mobile-home', '', M],
-  ['desktop-home-full', '', D, { full: true }],
-  ['mobile-home-full', '', M, { full: true }],
+  ['desktop-home-full', '', D, { full: true }, async (p) => { await revealAll(p); }],
+  ['mobile-home-full', '', M, { full: true }, async (p) => { await revealAll(p); }],
   ['mobile-nav-open', '', M, {}, async (p) => { await p.click('[data-menu-open]'); await p.waitForTimeout(400); }],
-  ['desktop-cours', 'cours/', D, { full: true }],
-  ['mobile-cours', 'cours/?niveau=2BAC', M],
-  ['desktop-course-detail', 'cours/dipole-rc/', D, { full: true }],
-  ['mobile-course-detail', 'cours/ondes-mecaniques-progressives/', M, { full: true }],
-  ['desktop-lab', 'laboratoire/', D, {}, async (p) => { await p.$eval('[data-play]', (b) => b.click()); await p.waitForTimeout(2600); }],
-  ['mobile-lab', 'laboratoire/', M, { full: true }, async (p) => { await p.click('[data-play]'); await p.waitForTimeout(3000); }],
-  ['desktop-ressources', 'ressources/', D, {}, async (p) => { await p.click('[data-open="methode-tau"]'); await p.waitForTimeout(400); }],
-  ['desktop-espace', 'espace-eleve/', D, { full: true }, async (p) => { await p.click('[data-start]'); await p.waitForTimeout(300); await p.click('.qz__opt >> nth=1'); await p.waitForTimeout(300); }],
-  ['mobile-espace', 'espace-eleve/', M, { full: true }, async (p) => { await p.click('[data-start]'); await p.waitForTimeout(300); }],
-  ['desktop-apropos', 'a-propos/', D, { full: true }],
-  ['desktop-contact', 'contact/', D],
-  ['mobile-contact', 'contact/', M, { full: true }],
+  ['desktop-contact', '', D, {}, async (p) => { await p.locator('#contact').scrollIntoViewIfNeeded(); await p.waitForTimeout(1200); }],
+  ['mobile-contact', '', M, {}, async (p) => { await p.locator('#contact').scrollIntoViewIfNeeded(); await p.waitForTimeout(1200); }],
+  ['desktop-professeur', '', D, {}, async (p) => { await p.evaluate(() => document.getElementById('professeur').scrollIntoView()); await p.waitForTimeout(1200); }],
+  ['desktop-videos', '', D, {}, async (p) => { await p.evaluate(() => document.getElementById('videos').scrollIntoView()); await p.waitForTimeout(1200); }],
 ];
+
 for (const [n, path, vp, o, fn] of jobs) { if (only && !only.includes(n)) continue; await shot(n, path, vp, o, fn); }
 await b.close();
 console.log('done');

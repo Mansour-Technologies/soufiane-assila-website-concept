@@ -13,7 +13,7 @@ import { url } from '../lib/url';
       <nav aria-label="Pied de page">
         <p class="label">Sommaire</p>
         <ul>
-          {nav.map((n) => <li><a href={url(n.href)}>{n.label}</a></li>)}
+          {nav.map((n) => <li><a href={url(`#${n.id}`)}>{n.label}</a></li>)}
         </ul>
       </nav>
       <div>
@@ -25,7 +25,7 @@ import { url } from '../lib/url';
       </div>
     </div>
     <div class="bottom">
-      <p>{notice.text} Les contenus pédagogiques marqués « démo » sont des exemples originaux à valider par le professeur.</p>
+      <p>{notice.text} Site non affilié au professeur ; contenus rédigés à partir de ses chaînes publiques, à valider avec lui.</p>
       <p><a href={links.studio} target="_blank" rel="noopener">{notice.footer}<span class="sr-only"> (nouvel onglet)</span></a></p>
     </div>
   </div>

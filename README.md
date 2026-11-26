@@ -1,28 +1,39 @@
 # Soufiane Assila — website concept (physique-chimie)
 
-> **Unofficial demonstration.** This repository contains an unsolicited website concept proposed by
-> [Mansour Technologies](https://mansourtechnologies.com/) for Prof Soufiane Assila, teacher of physics and chemistry.
-> It is **not** the teacher's official website and does not imply any commission, partnership or endorsement.
+> **Unofficial demonstration.** This repository contains an unsolicited showcase website concept ("site vitrine")
+> proposed by [Mansour Technologies](https://mansourtechnologies.com/) for Prof Soufiane Assila, teacher of physics
+> and chemistry. It is **not** the teacher's official website and does not imply any commission, partnership or endorsement.
 
 Live preview: https://mansour-technologies.github.io/soufiane-assila-website-concept/
 
 ## Overview
 
-A calm, precise "scientific academy" concept: ivory paper, midnight ink, electric-blue annotations, editorial serif
-typography and scientifically correct figures. Pages:
+A single, long, art-directed page in a calm "scientific academy" style: ivory grid paper, midnight ink,
+electric-blue annotations, editorial serif typography and scientifically correct figures.
 
-- **Accueil** — hero, student difficulties, level index, lab teaser, video library, student space teaser
-- **À propos** — publicly verifiable facts only, portrait placeholder
-- **Cours** — catalogue with level / subject / theme filters, accent-insensitive search, URL deep links; 20 course detail pages
-- **Ressources** — revision sheets with accessible preview dialog, index of official YouTube lessons
-- **Laboratoire** — interactive RC circuit simulator (charge / discharge, τ = RC, tangent at origin, live readouts)
-- **Espace élève — démonstration** — local-only dashboard: progress, enrolled chapters, illustrative schedule, quizzes with feedback, history, goals, reset
-- **Contact** — official public channels + demo form that sends nothing
+Sections (anchor navigation):
+
+1. **Hero** — name (Latin and Arabic), subject, levels, headline, Instagram DM and video CTAs, and the animated *Fig. 1*
+   (a progressive wave travels two wavelengths while point M oscillates in phase, then stops; disabled with reduced motion)
+2. **Le professeur** — art-directed portrait slot ("Photo officielle — à fournir / sur validation") and verified facts only
+3. **Approche** — what his published lessons offer, with *Fig. 2* (RC charge curve, τ at 63 %)
+4. **Niveaux & formats** — 2BAC / 1BAC / 3AC chapters as they appear in his lesson titles; formats
+5. **Vidéos** — four curated official videos behind a click-to-load `youtube-nocookie` facade
+6. **Comment étudier avec moi** — four steps based on how registrations actually happen (private message)
+7. **Contact** — large buttons: Instagram DM (primary), Instagram profile, YouTube, and WhatsApp when configured
+
+The site has no app features, no forms, no accounts and no `localStorage`.
+
+## WhatsApp
+
+The WhatsApp number is to be inserted on the teacher's approval. Set `links.whatsapp` in `src/data/site.ts`
+(digits, international format). While the value is `null`, the WhatsApp button is not rendered and the Instagram DM
+button stays primary. No phone number is hard-coded anywhere.
 
 ## Stack
 
-Astro (static output) · TypeScript · CSS custom properties · vanilla TS islands · Canvas + SVG ·
-self-hosted fonts via Fontsource · Playwright tests · GitHub Pages via Actions.
+Astro (static output) · TypeScript · CSS custom properties · a few lines of vanilla TS (menu drawer, scroll-spy,
+reveal on scroll, video facade) · self-hosted fonts via Fontsource · Playwright tests · GitHub Pages via Actions.
 
 ## Development
 
@@ -30,36 +41,35 @@ self-hosted fonts via Fontsource · Playwright tests · GitHub Pages via Actions
 npm ci
 npm run dev        # local dev server
 npm run build      # static build into dist/
-npm test           # Playwright e2e against dist/ (served by tools/serve.mjs, mirrors the Pages sub-path)
+npm test           # Playwright e2e against dist/ (served by tools/serve.mjs, mirrors the Pages sub-path and 404)
 npm run test:live  # same suite against the production URL
 node tools/og.mjs  # re-render public/og.png
 node tools/shots.mjs <baseUrl> <outDir>   # visual QA screenshots
 ```
 
-All internal URLs go through `src/lib/url.ts` so the `/soufiane-assila-website-concept/` base path is respected.
-Central configuration lives in `src/data/` (identity, links, navigation, courses, resources, quizzes).
+All internal URLs go through `src/lib/url.ts`, so the `/soufiane-assila-website-concept/` base path is respected.
+Identity, verified links, navigation, levels and curated videos are configured in `src/data/site.ts`.
 
 ## Deployment
 
-Pushing to `main` runs `.github/workflows/deploy.yml` (Node 22, `npm ci`, `npm run build`, upload `dist`, deploy to Pages).
+Pushing to `main` runs `.github/workflows/deploy.yml`: Node 22, `npm ci`, `npm run build`, upload `dist`, deploy to Pages.
 
 ## Content, assets and licensing
 
-- No photo, video file, thumbnail, logo or document belonging to the teacher is included or hot-linked.
-- Videos are referenced by ID and embedded only on click through `youtube-nocookie.com`.
-- All illustrations (wave figure, RC curves, circuit diagram, portrait placeholder, favicon, OG image) are original SVG/Canvas work.
-- Course summaries, methods, common errors, revision sheets and quizzes are **original sample content** written for this
-  demonstration and labelled as such; they must be validated or replaced by the teacher.
-- Fonts: Newsreader, Instrument Sans, JetBrains Mono, Noto Naskh Arabic — SIL Open Font License, via Fontsource.
-- `noindex, nofollow` on every page and `robots.txt` disallow.
+- No photo, thumbnail, logo or document belonging to the teacher is included or hot-linked. The portrait is a placeholder.
+- Official videos are referenced by ID and embedded only on click via `youtube-nocookie.com`.
+- The illustrations (wave figure, RC curve, portrait plate, favicon, OG image) are original SVG work.
+- Editorial copy is written from public information on his official channels and must be validated with the teacher.
+  No credentials, years of experience, figures, testimonials or prices are stated.
+- Fonts: Newsreader, Instrument Sans, JetBrains Mono, Noto Naskh Arabic, under the SIL Open Font License, via Fontsource.
+- Every page has `noindex, nofollow`, and `robots.txt` disallows crawling.
 
 ## Known limitations
 
-- No backend: the student space stores fictitious data in `localStorage` only; no accounts, payments or registrations.
-- Illustrative schedule and progress are demo data.
-- Portrait slot awaits an approved official photo.
+- The portrait, the WhatsApp number and the biography details await the teacher's approval.
+- The chapter lists reflect his published video titles as of 26 November 2026.
 
 ## Rights
 
 All rights reserved — Mansour Technologies. No open-source licence is granted.
-Teacher name and public channel links belong to their owner and are used only to illustrate the proposal.
+The teacher's name and public channel links belong to their owner and are used only to illustrate the proposal.
