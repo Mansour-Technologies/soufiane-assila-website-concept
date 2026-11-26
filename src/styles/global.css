@@ -217,10 +217,17 @@ h1 em, h2 em { color: var(--electric); font-style: italic; }
 
 .arabic { font-family: var(--arabic); font-size: 1.05em; }
 
+/* reveal on scroll (only when JS is available) */
+.js [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity 700ms var(--ease), transform 700ms var(--ease); transition-delay: var(--d, 0ms); }
+.js [data-reveal].is-in { opacity: 1; transform: none; }
+
 @media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] { opacity: 1; transform: none; }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
 }
 
 @media print {
   .site-header, .site-footer, .demo-notice { display: none; }
 }
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }

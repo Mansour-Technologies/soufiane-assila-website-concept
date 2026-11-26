@@ -23,7 +23,7 @@ svg{position:absolute;right:56px;bottom:120px}
 <div class="top">◇ CONCEPT DE SITE — DÉMONSTRATION NON OFFICIELLE · proposé par Mansour Technologies</div>
 <div class="lab">Physique-chimie · 3AC · 1BAC · 2BAC</div>
 <h1>La physique-chimie, enfin <em>comprise.</em></h1>
-<div class="name">Prof Soufiane Assila<small>Cours · Ressources · Laboratoire interactif</small></div>
+<div class="name">Prof Soufiane Assila<small>Enseignant de physique et chimie · Collège &amp; bac</small></div>
 <svg width="360" height="170" viewBox="0 0 520 170"><line x1="0" y1="80" x2="520" y2="80" stroke="#0c1a36"/><path d="${wave}" fill="none" stroke="#0c1a36" stroke-width="3"/><circle cx="300" cy="80" r="7" fill="#2346d8"/></svg>
 </body></html>`;
 const b = await chromium.launch();

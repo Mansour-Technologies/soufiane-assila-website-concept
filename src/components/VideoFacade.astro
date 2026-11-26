@@ -1,14 +1,14 @@
 ---
 /** Click-to-load official YouTube embed (youtube-nocookie). No thumbnail is rehosted or hotlinked. */
-interface Props { id: string; title: string; level?: string }
-const { id, title, level } = Astro.props;
+interface Props { id: string; title: string; level?: string; topic?: string; compact?: boolean }
+const { id, title, level, topic, compact = false } = Astro.props;
 ---
-<div class="vf" data-video={id} data-title={title}>
+<div class:list={["vf", { "vf--compact": compact }]} data-video={id} data-title={title}>
   <button type="button" class="vf__btn" aria-label={`Lire la vidéo officielle : ${title}`}>
     <span class="vf__grid" aria-hidden="true"></span>
     <span class="vf__top">
-      <span class="label">Vidéo officielle · YouTube</span>
-      {level && <span class="label">{level}</span>}
+      <span class="label">{topic ?? 'Vidéo officielle · YouTube'}</span>
+      {level && <span class="label vf__lvl">{level}</span>}
     </span>
     <span class="vf__title">{title}</span>
     <span class="vf__play" aria-hidden="true">
@@ -17,8 +17,8 @@ const { id, title, level } = Astro.props;
     </span>
   </button>
   <p class="vf__meta">
-    Lecture via youtube-nocookie.com, chargée uniquement au clic.
-    <a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener">Ouvrir sur YouTube<span class="sr-only"> (nouvel onglet)</span></a>
+    {!compact && <span>Lecture via youtube-nocookie.com, chargée uniquement au clic.</span>}
+    <a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener">Voir sur YouTube<span class="sr-only"> (nouvel onglet)</span></a>
   </p>
 </div>
 
@@ -37,6 +37,14 @@ const { id, title, level } = Astro.props;
   .vf__btn:focus-visible { outline-offset: 4px; }
   .vf__meta { margin-top: .6rem; font-size: .8125rem; color: var(--muted); display: flex; gap: .75rem; flex-wrap: wrap; justify-content: space-between; }
   .vf :global(iframe) { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; background: var(--ink); }
+  .vf__lvl { color: var(--electric-on-dark) !important; }
+  .vf__btn::after { content: ''; position: absolute; inset: auto 0 0 0; height: 2px; background: var(--electric-on-dark); transform: scaleX(0); transform-origin: left; transition: transform 500ms var(--ease); }
+  .vf__btn:hover::after, .vf__btn:focus-visible::after { transform: scaleX(1); }
+  .vf--compact .vf__btn { aspect-ratio: 16 / 10; gap: 1rem; }
+  .vf--compact .vf__title { font-size: clamp(1.1rem, 1rem + .4vw, 1.3rem); }
+  .vf--compact .vf__play { padding: .4rem .8rem .4rem .6rem; font-size: .875rem; }
+  .vf--compact .vf__meta { justify-content: flex-end; }
+  .vf--compact :global(iframe) { aspect-ratio: 16 / 10; }
   @media (max-width: 480px) { .vf__btn { gap: 1rem; } }
 </style>
 

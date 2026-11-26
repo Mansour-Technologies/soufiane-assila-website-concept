@@ -2,270 +2,439 @@
 import Base from '../layouts/Base.astro';
 import WaveFigure from '../components/WaveFigure.astro';
 import VideoFacade from '../components/VideoFacade.astro';
-import { courses, levels } from '../data/courses';
-import { identity, links, levelLabels } from '../data/site';
+import { identity, links, levels, videos, whatsappHref } from '../data/site';
 import { url } from '../lib/url';
 
-const byLevel = levels.map((l) => ({
-  level: l,
-  items: courses.filter((c) => c.level === l),
-}));
-
-const difficulties = [
-  {
-    n: '01',
-    pain: '« Je connais la formule, mais je ne sais pas quand l’utiliser. »',
-    answer: 'Chaque chapitre commence par le phénomène, puis la loi, puis une méthode en étapes numérotées. La formule arrive quand elle a un sens.',
-  },
-  {
-    n: '02',
-    pain: '« Je me perds dans les unités et les conversions. »',
-    answer: 'Les relations sont toujours données avec leurs unités. Les pièges classiques — µF, kΩ, mA, degrés — sont signalés en marge.',
-  },
-  {
-    n: '03',
-    pain: '« Je ne sais pas lire une courbe. »',
-    answer: 'Le laboratoire interactif montre la courbe se construire : on modifie R, C ou E et on voit τ se déplacer à 63 %.',
-  },
-  {
-    n: '04',
-    pain: '« Je refais les mêmes erreurs au contrôle. »',
-    answer: 'Chaque cours se termine par ses erreurs fréquentes et un quiz corrigé, avec l’explication de chaque réponse.',
-  },
+const approach = [
+  { n: '01', t: 'Le cours, depuis le début', d: 'Des cours complets, chapitre par chapitre, qui reprennent les notions « من الصفر » — depuis zéro — avant d’aller vers les relations.' },
+  { n: '02', t: 'La méthode du bac', d: 'Des méthodes et des astuces orientées examen national : savoir quoi écrire, dans quel ordre, et pourquoi.' },
+  { n: '03', t: 'Des exercices corrigés', d: 'Des exercices et des corrections d’examens blancs, pour passer de la compréhension à la rédaction.' },
+  { n: '04', t: 'Des lives pour réviser', d: 'Des sessions en direct sur Instagram, puis rediffusées, pour travailler un chapitre ensemble.' },
 ];
 
-const lessons = courses.filter((c) => c.video).slice(0, 6);
+const steps = [
+  { n: '1', t: 'Repérer son niveau', d: 'Collège, 1ʳᵉ ou 2ᵉ année bac : identifiez les chapitres qui vous posent problème.', href: url('#niveaux'), cta: 'Voir les niveaux', ext: false },
+  { n: '2', t: 'Commencer avec les vidéos', d: 'Les cours publiés sur YouTube sont en accès libre : un bon moyen de découvrir la façon d’expliquer.', href: links.youtube, cta: 'Ouvrir la chaîne', ext: true },
+  { n: '3', t: 'Écrire en message privé', d: 'Les offres et les modalités d’inscription sont communiquées directement par le professeur, en message.', href: links.instagramDm, cta: 'Envoyer un message', ext: true },
+  { n: '4', t: 'Suivre les lives', d: 'Les sessions en direct sont annoncées sur Instagram : abonnez-vous pour ne pas les manquer.', href: links.instagram, cta: 'Suivre sur Instagram', ext: true },
+];
+
+const [feature, ...more] = videos;
+
+// Fig. 2 — charge curve
+const W = 440, H = 220, ox = 30, oy = 250, T = 5;
+const curve: string[] = [];
+for (let i = 0; i <= 100; i++) { const t = (i / 100) * T; curve.push(`${(ox + (t / T) * W).toFixed(1)},${(oy - (1 - Math.exp(-t)) * H).toFixed(1)}`); }
+const tx = ox + W / T, ty = oy - 0.632 * H;
 ---
-<Base title={identity.name} description="Prof Soufiane Assila, enseignant de physique et chimie : cours structurés par niveau (3AC, 1BAC, 2BAC), méthodes, laboratoire interactif et espace élève de démonstration.">
-  <!-- HERO -->
+<Base title={identity.name} description="Prof Soufiane Assila, enseignant de physique et chimie : cours du collège au baccalauréat (3AC, 1BAC, 2BAC), expliqués en français et en darija, sur YouTube et Instagram.">
+  <!-- ═════════════ HERO ═════════════ -->
   <section class="hero grid-paper" aria-labelledby="hero-title">
     <div class="wrap hero__grid">
       <div class="hero__text">
-        <p class="label hero__eyebrow">
-          <span>{identity.shortName}</span>
-          <span aria-hidden="true">/</span>
-          <span>Physique-chimie · 3AC · 1BAC · 2BAC</span>
+        <p class="hero__plate">
+          <span class="hero__name">{identity.shortName}</span>
+          <span class="hero__ar arabic" lang="ar" dir="rtl">الأستاذ {identity.arabicName}</span>
         </p>
+        <p class="label hero__eyebrow">{identity.role} · Collège &amp; baccalauréat</p>
         <h1 id="hero-title">La physique-chimie, enfin <em>comprise.</em></h1>
-        <p class="lede hero__lede">
-          Comprendre les phénomènes, maîtriser les méthodes et progresser avec confiance — des cours organisés par niveau et par chapitre, expliqués en français et en darija.
-        </p>
+        <p class="lede hero__lede">Comprendre les phénomènes, maîtriser les méthodes et progresser avec confiance — du collège au bac, en français et en darija.</p>
         <div class="hero__cta">
-          <a class="btn" href={url('cours/')}>Découvrir les cours <span class="arr" aria-hidden="true">→</span></a>
-          <a class="btn btn--ghost" href={url('ressources/')}>Explorer les ressources</a>
+          <a class="btn" href={links.instagramDm} target="_blank" rel="noopener">Écrire sur Instagram <span class="arr" aria-hidden="true">↗</span><span class="sr-only"> (nouvel onglet)</span></a>
+          <a class="btn btn--ghost" href={url('#videos')}>Voir les cours en vidéo</a>
         </div>
         <dl class="hero__facts">
-          <div><dt class="label">Enseignant</dt><dd>Physique et chimie</dd></div>
-          <div><dt class="label">Niveaux</dt><dd>Collège &amp; lycée</dd></div>
+          <div><dt class="label">Niveaux</dt><dd>3AC · 1BAC · 2BAC</dd></div>
           <div><dt class="label">Langues</dt><dd>Français · <span class="arabic" lang="ar">الدارجة</span></dd></div>
+          <div><dt class="label">Chaînes</dt><dd>Instagram · YouTube</dd></div>
         </dl>
       </div>
       <div class="hero__fig">
         <WaveFigure />
       </div>
     </div>
+    <a class="hero__next wrap" href={url('#professeur')}><span class="label">§ 1 — Le professeur</span><span aria-hidden="true" class="hero__arrow">↓</span></a>
   </section>
 
-  <!-- DIFFICULTIES -->
-  <section class="section" aria-labelledby="diff-title">
-    <div class="wrap diff">
-      <header class="diff__head">
-        <p class="label label--accent">§ 1 — Là où l’on bloque</p>
-        <h2 id="diff-title">Partir des difficultés réelles des élèves.</h2>
-        <p class="lede">Le site est construit autour de quatre blocages que tout élève de physique-chimie reconnaît.</p>
-      </header>
-      <ol class="diff__list">
-        {difficulties.map((d) => (
-          <li>
-            <span class="diff__n" aria-hidden="true">{d.n}</span>
-            <p class="diff__pain">{d.pain}</p>
-            <p class="diff__answer">{d.answer}</p>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
-  <!-- LEVELS INDEX -->
-  <section class="section index-sec" aria-labelledby="idx-title">
-    <div class="wrap">
-      <header class="idx__head">
-        <p class="label label--accent">§ 2 — Parcours</p>
-        <h2 id="idx-title">Un sommaire clair, du collège au bac.</h2>
-      </header>
-      <div class="idx">
-        {byLevel.map((g) => (
-          <section class="idx__col" aria-labelledby={`lvl-${g.level}`}>
-            <h3 id={`lvl-${g.level}`}>
-              <span class="idx__lvl">{g.level}</span>
-              <span class="idx__lvl-name">{levelLabels[g.level]}</span>
-            </h3>
-            <ul>
-              {g.items.slice(0, 6).map((c) => (
-                <li><a href={url(`cours/${c.slug}/`)}><span>{c.title}</span><span class="idx__cat">{c.category}</span></a></li>
-              ))}
-            </ul>
-            <a class="link-arrow" href={url(`cours/?niveau=${g.level}`)}>Tous les chapitres {g.level} ({g.items.length}) <span aria-hidden="true">→</span></a>
-          </section>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- LAB TEASER -->
-  <section class="section on-dark lab-teaser" aria-labelledby="lab-title">
-    <div class="wrap lab-teaser__grid">
-      <div>
-        <p class="label label--accent">§ 3 — Laboratoire interactif</p>
-        <h2 id="lab-title">Voir le condensateur <em>se charger.</em></h2>
-        <p class="lede">Réglez R, C et E : la courbe u<sub>C</sub>(t) se trace en direct, τ = RC est repéré à 63 % de E. Le dipôle RC cesse d’être une formule à apprendre par cœur.</p>
-        <a class="btn" href={url('laboratoire/')}>Ouvrir le laboratoire <span class="arr" aria-hidden="true">→</span></a>
-      </div>
-      <figure class="lab-teaser__fig" aria-label="Aperçu de la courbe de charge">
-        <svg viewBox="0 0 480 300" role="img" aria-labelledby="lt-t">
-          <title id="lt-t">Courbe de charge uC(t) = E(1 − e^(−t/τ)), avec τ repéré à 63 % de E</title>
-          {(() => {
-            const W = 440, H = 220, ox = 30, oy = 250, T = 5;
-            const p = [] as string[];
-            for (let i = 0; i <= 100; i++) { const t = (i / 100) * T; const u = 1 - Math.exp(-t); p.push(`${(ox + (t / T) * W).toFixed(1)},${(oy - u * H).toFixed(1)}`); }
-            const tx = ox + W / T, ty = oy - 0.632 * H;
-            return (
-              <g>
-                <line x1={ox} y1={oy} x2={ox + W} y2={oy} stroke="#5d6a86" />
-                <line x1={ox} y1={oy} x2={ox} y2={oy - H - 20} stroke="#5d6a86" />
-                <line x1={ox} y1={oy - H} x2={ox + W} y2={oy - H} stroke="#8fa8ff" stroke-dasharray="4 5" />
-                <line x1={ox} y1={oy} x2={tx} y2={oy - H} stroke="#a9b3c9" stroke-dasharray="2 4" />
-                <line x1={tx} y1={oy} x2={tx} y2={ty} stroke="#a9b3c9" stroke-dasharray="2 4" />
-                <line x1={ox} y1={ty} x2={tx} y2={ty} stroke="#a9b3c9" stroke-dasharray="2 4" />
-                <polyline points={p.join(' ')} fill="none" stroke="#eef1f7" stroke-width="2.2" />
-                <circle cx={tx} cy={ty} r="5" fill="#8fa8ff" />
-                <text x={tx} y={oy + 20} text-anchor="middle" fill="#c5ccdc" font-family="var(--serif)" font-style="italic" font-size="18">τ</text>
-                <text x={ox - 8} y={ty + 5} text-anchor="end" fill="#c5ccdc" font-family="var(--mono)" font-size="11">0,63E</text>
-                <text x={ox - 8} y={oy - H + 5} text-anchor="end" fill="#c5ccdc" font-family="var(--mono)" font-size="11">E</text>
-                <text x={ox + W} y={oy + 20} text-anchor="end" fill="#a9b3c9" font-family="var(--mono)" font-size="11">t</text>
-              </g>
-            );
-          })()}
-        </svg>
-        <figcaption class="label">Fig. 2 — <span class="math" style="text-transform:none"><i>u</i><sub>C</sub>(<i>t</i>) = <i>E</i>(1 − e<sup>−<i>t</i>/<i>τ</i></sup>)</span></figcaption>
+  <!-- ═════════════ PROFESSEUR ═════════════ -->
+  <section id="professeur" class="section prof" aria-labelledby="prof-title">
+    <div class="wrap prof__grid">
+      <figure class="portrait" data-reveal aria-labelledby="portrait-cap">
+        <div class="portrait__frame">
+          <svg viewBox="0 0 400 500" role="img" aria-label="Emplacement réservé au portrait officiel">
+            <defs>
+              <pattern id="pg" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="rgba(12,26,54,.07)" /></pattern>
+              <pattern id="pg2" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="rgba(12,26,54,.11)" /></pattern>
+            </defs>
+            <rect width="400" height="500" fill="#fbf9f2" />
+            <rect width="400" height="500" fill="url(#pg)" />
+            <rect width="400" height="500" fill="url(#pg2)" />
+            <!-- construction lines -->
+            <line x1="200" y1="30" x2="200" y2="470" stroke="#2346d8" stroke-dasharray="3 6" />
+            <line x1="30" y1="190" x2="370" y2="190" stroke="#2346d8" stroke-dasharray="3 6" />
+            <circle cx="200" cy="190" r="86" fill="none" stroke="#0c1a36" stroke-width="1.2" />
+            <circle cx="200" cy="190" r="118" fill="none" stroke="#0c1a36" stroke-opacity=".18" />
+            <path d="M74 470 C 86 360, 314 360, 326 470" fill="none" stroke="#0c1a36" stroke-width="1.2" />
+            <path d="M118 104 A 118 118 0 0 1 318 190" fill="none" stroke="#2346d8" stroke-width="1.4" />
+            <text x="324" y="176" font-family="var(--serif)" font-style="italic" font-size="20" fill="#2346d8">r</text>
+            <text x="200" y="204" text-anchor="middle" font-family="var(--serif)" font-style="italic" font-size="44" fill="#0c1a36">S. A.</text>
+            <text x="34" y="52" font-family="var(--mono)" font-size="12" letter-spacing="1.5" fill="#5b6579">PL. I</text>
+            <text x="366" y="482" text-anchor="end" font-family="var(--mono)" font-size="12" letter-spacing="1.5" fill="#5b6579">400 × 500</text>
+          </svg>
+          <span class="portrait__tag">Photo officielle — à fournir / sur validation</span>
+        </div>
+        <figcaption id="portrait-cap">
+          <span class="label">Planche I · Portrait</span>
+          Emplacement réservé au portrait du professeur. Aucune photo publique n’est reproduite sans son accord.
+        </figcaption>
       </figure>
+
+      <div class="prof__text">
+        <p class="label label--accent" data-reveal>§ 1 — Le professeur</p>
+        <h2 id="prof-title" data-reveal>Soufiane Assila, enseignant de physique et chimie.</h2>
+        <p class="prof__lede" data-reveal>Il publie des cours complets, des corrections et des sessions en direct pour les élèves marocains, du collège jusqu’au baccalauréat — avec des explications en français et en darija.</p>
+        <dl class="facts" data-reveal>
+          <div><dt>Matière</dt><dd>Physique et chimie</dd></div>
+          <div><dt>Niveaux des leçons publiées</dt><dd>3ᵉ année collège · 1ʳᵉ année bac · 2ᵉ année bac</dd></div>
+          <div><dt>Langues</dt><dd>Titres en français, explications en français et en darija</dd></div>
+          <div><dt>Formats</dt><dd>Cours en vidéo, corrections d’examens blancs, lives Instagram</dd></div>
+          <div><dt>Chaînes officielles</dt><dd><a href={links.instagram} target="_blank" rel="noopener">Instagram {links.instagramHandle}<span class="sr-only"> (nouvel onglet)</span></a><br /><a href={links.youtube} target="_blank" rel="noopener">YouTube {links.youtubeHandle}<span class="sr-only"> (nouvel onglet)</span></a></dd></div>
+        </dl>
+        <p class="prof__note" data-reveal>Parcours, diplômes et années d’expérience seront présentés avec le professeur : ils ne figurent pas ici faute de source publique vérifiée.</p>
+      </div>
     </div>
   </section>
 
-  <!-- LESSONS -->
-  <section class="section" aria-labelledby="vid-title">
-    <div class="wrap vid">
-      <header class="vid__head">
-        <p class="label label--accent">§ 4 — Leçons en vidéo</p>
-        <h2 id="vid-title">La bibliothèque YouTube, enfin rangée.</h2>
-        <p class="lede">Les vidéos publiées sur la chaîne officielle, classées par chapitre et reliées à leur fiche et à leur quiz.</p>
-      </header>
-      <div class="vid__grid">
-        <VideoFacade id="OtBGhMTDc4o" title="Les ondes mécaniques progressives périodiques" level="2BAC" />
-        <ol class="vid__list">
-          {lessons.map((c) => (
-            <li>
-              <a href={url(`cours/${c.slug}/`)}>
-                <span class="label">{c.level} · {c.subject}</span>
-                <span class="vid__t">{c.title}</span>
-              </a>
+  <!-- ═════════════ APPROCHE ═════════════ -->
+  <section id="approche" class="section on-dark approach" aria-labelledby="app-title">
+    <div class="wrap">
+      <div class="approach__head">
+        <div>
+          <p class="label label--accent" data-reveal>§ 2 — Approche</p>
+          <h2 id="app-title" data-reveal>Du phénomène <em>à la méthode.</em></h2>
+        </div>
+        <p class="lede" data-reveal>Ce que l’on retrouve dans les leçons publiées : un cours posé, une méthode pour l’examen, de l’entraînement et des moments pour réviser ensemble.</p>
+      </div>
+      <div class="approach__grid">
+        <ol class="approach__list">
+          {approach.map((a, i) => (
+            <li data-reveal style={`--d:${i * 80}ms`}>
+              <span class="approach__n" aria-hidden="true">{a.n}</span>
+              <h3>{a.t}</h3>
+              <p>{a.d}</p>
             </li>
           ))}
         </ol>
+        <figure class="fig2" data-reveal aria-labelledby="fig2-cap">
+          <svg viewBox="0 0 480 290" role="img" aria-labelledby="fig2-t">
+            <title id="fig2-t">Charge d’un condensateur : u_C(t) = E(1 − e^(−t/τ)), la constante de temps τ est lue à 63 % de E et à l’intersection de la tangente à l’origine avec l’asymptote.</title>
+            <line x1={ox} y1={oy} x2={ox + W} y2={oy} stroke="#5d6a86" />
+            <line x1={ox} y1={oy} x2={ox} y2={oy - H - 20} stroke="#5d6a86" />
+            <line x1={ox} y1={oy - H} x2={ox + W} y2={oy - H} stroke="#8fa8ff" stroke-dasharray="4 5" />
+            <line x1={ox} y1={oy} x2={tx} y2={oy - H} stroke="#d58a6e" stroke-width="1.2" />
+            <line x1={tx} y1={oy} x2={tx} y2={ty} stroke="#a9b3c9" stroke-dasharray="2 4" />
+            <line x1={ox} y1={ty} x2={tx} y2={ty} stroke="#a9b3c9" stroke-dasharray="2 4" />
+            <polyline class="fig2__curve" points={curve.join(' ')} fill="none" stroke="#eef1f7" stroke-width="2.4" pathLength="1" />
+            <circle cx={tx} cy={ty} r="5" fill="#8fa8ff" />
+            <text x={tx} y={oy + 22} text-anchor="middle" fill="#e3e7f0" font-family="var(--serif)" font-style="italic" font-size="19">τ</text>
+            <text x={ox - 8} y={ty + 4} text-anchor="end" fill="#c5ccdc" font-family="var(--mono)" font-size="11">0,63E</text>
+            <text x={ox - 8} y={oy - H + 4} text-anchor="end" fill="#c5ccdc" font-family="var(--mono)" font-size="11">E</text>
+            <text x={ox + W} y={oy + 22} text-anchor="end" fill="#a9b3c9" font-family="var(--mono)" font-size="11">t</text>
+            <text x={ox + 6} y={oy - H - 8} fill="#a9b3c9" font-family="var(--mono)" font-size="11">u_C</text>
+          </svg>
+          <figcaption id="fig2-cap">
+            <span class="label">Fig. 2</span>
+            <span>Une « astuce bac » se lit sur la courbe : <span class="math"><i>τ</i> = <i>RC</i></span> à 63 % de <i>E</i>.</span>
+          </figcaption>
+        </figure>
+      </div>
+      <p class="approach__src">D’après les titres des vidéos publiées sur la chaîne officielle — texte rédigé pour ce concept, à valider avec le professeur.</p>
+    </div>
+  </section>
+
+  <!-- ═════════════ NIVEAUX ═════════════ -->
+  <section id="niveaux" class="section levels" aria-labelledby="lvl-title">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="label label--accent" data-reveal>§ 3 — Niveaux &amp; formats</p>
+        <h2 id="lvl-title" data-reveal>Du collège <em>au bac.</em></h2>
+        <p class="lede" data-reveal>Les chapitres ci-dessous sont ceux qui apparaissent dans ses leçons publiées.</p>
+      </header>
+      <div class="idx">
+        {levels.map((l, i) => (
+          <section class="idx__col" aria-labelledby={`lvl-${l.code}`} data-reveal style={`--d:${i * 90}ms`}>
+            <h3 id={`lvl-${l.code}`}>
+              <span class="idx__code">{l.code}</span>
+              <span class="idx__name">{l.name}</span>
+            </h3>
+            <p class="idx__note">{l.note}</p>
+            <ul>{l.chapters.map((c) => <li>{c}</li>)}</ul>
+          </section>
+        ))}
+      </div>
+      <div class="formats" data-reveal>
+        <div>
+          <p class="label">Format</p>
+          <p class="formats__t">Cours en vidéo</p>
+          <p>Leçons complètes et corrections, en accès libre sur YouTube.</p>
+        </div>
+        <div>
+          <p class="label">Format</p>
+          <p class="formats__t">Lives Instagram</p>
+          <p>Sessions en direct consacrées à un chapitre, annoncées sur le compte.</p>
+        </div>
+        <div>
+          <p class="label">Accompagnement</p>
+          <p class="formats__t">Offres sur demande</p>
+          <p>Le professeur présente ses offres en message privé ; les détails ne sont pas reproduits ici.</p>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- STUDENT SPACE + INSTAGRAM -->
-  <section class="section--tight closing" aria-labelledby="close-title">
-    <div class="wrap closing__grid">
-      <div class="closing__student grid-paper">
-        <p class="label">Espace élève <span class="demo-tag">démo</span></p>
-        <h2 id="close-title">Reprendre là où l’on s’était arrêté.</h2>
-        <p>Progression par chapitre, objectifs, historique des quiz : un aperçu de ce que pourrait offrir un espace personnel. Données fictives, enregistrées uniquement sur cet appareil.</p>
-        <a class="btn" href={url('espace-eleve/')}>Explorer la démonstration <span class="arr" aria-hidden="true">→</span></a>
+  <!-- ═════════════ VIDÉOS ═════════════ -->
+  <section id="videos" class="section videos" aria-labelledby="vid-title">
+    <div class="wrap">
+      <header class="sec-head sec-head--row">
+        <div>
+          <p class="label label--accent" data-reveal>§ 4 — Leçons en vidéo</p>
+          <h2 id="vid-title" data-reveal>Quatre leçons <em>pour commencer.</em></h2>
+        </div>
+        <a class="link-arrow" data-reveal href={links.youtube} target="_blank" rel="noopener">Toute la chaîne {links.youtubeHandle} <span aria-hidden="true">↗</span><span class="sr-only"> (nouvel onglet)</span></a>
+      </header>
+      <div class="vid__grid">
+        <div class="vid__feature" data-reveal>
+          <VideoFacade id={feature.id} title={feature.title} level={feature.level} topic={feature.topic} />
+        </div>
+        <ul class="vid__more">
+          {more.map((v, i) => (
+            <li data-reveal style={`--d:${i * 90}ms`}><VideoFacade id={v.id} title={v.title} level={v.level} topic={v.topic} compact /></li>
+          ))}
+        </ul>
       </div>
-      <div class="closing__insta">
-        <p class="label">Inscriptions &amp; offres</p>
-        <p class="closing__q">Les informations sur les offres et les inscriptions sont communiquées par le professeur sur son compte Instagram officiel.</p>
-        <a class="link-arrow" href={links.instagram} target="_blank" rel="noopener">{links.instagramHandle} <span aria-hidden="true">↗</span><span class="sr-only"> (nouvel onglet)</span></a>
+      <p class="vid__note">Vidéos officielles de la chaîne, intégrées via youtube-nocookie.com et chargées uniquement au clic. Contenus propriété de leur auteur.</p>
+    </div>
+  </section>
+
+  <!-- ═════════════ ÉTUDIER ═════════════ -->
+  <section id="etudier" class="section grid-paper study" aria-labelledby="study-title">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="label label--accent" data-reveal>§ 5 — Mode d’emploi</p>
+        <h2 id="study-title" data-reveal>Comment étudier <em>avec moi.</em></h2>
+      </header>
+      <ol class="steps">
+        {steps.map((s, i) => (
+          <li data-reveal style={`--d:${i * 90}ms`}>
+            <span class="steps__n" aria-hidden="true">{s.n}</span>
+            <h3>{s.t}</h3>
+            <p>{s.d}</p>
+            <a class="link-arrow" href={s.href} {...(s.ext ? { target: '_blank', rel: 'noopener' } : {})}>{s.cta} <span aria-hidden="true">{s.ext ? '↗' : '↓'}</span>{s.ext && <span class="sr-only"> (nouvel onglet)</span>}</a>
+          </li>
+        ))}
+      </ol>
+      <p class="study__note">Aucun tarif n’est affiché : les offres sont présentées directement par le professeur.</p>
+    </div>
+  </section>
+
+  <!-- ═════════════ CONTACT ═════════════ -->
+  <section id="contact" class="section on-dark contact" aria-labelledby="contact-title">
+    <div class="wrap contact__grid">
+      <div>
+        <p class="label label--accent" data-reveal>§ 6 — Contact</p>
+        <h2 id="contact-title" data-reveal>Une question ? <em>Écrivez-lui.</em></h2>
+        <p class="lede" data-reveal>Le plus simple est un message privé sur Instagram : c’est là que le professeur répond et présente ses offres.</p>
+      </div>
+      <div class="contact__btns" data-reveal>
+        <a class="cbtn cbtn--primary" href={links.instagramDm} target="_blank" rel="noopener" data-contact="instagram-dm">
+          <span class="cbtn__k">Message privé · Instagram</span>
+          <span class="cbtn__t">Envoyer un message</span>
+          <span class="cbtn__h">{links.instagramHandle}</span>
+          <span class="cbtn__arr" aria-hidden="true">↗</span>
+          <span class="sr-only"> (nouvel onglet)</span>
+        </a>
+        {whatsappHref && (
+          <a class="cbtn" href={whatsappHref} target="_blank" rel="noopener" data-contact="whatsapp">
+            <span class="cbtn__k">WhatsApp</span>
+            <span class="cbtn__t">Écrire sur WhatsApp</span>
+            <span class="cbtn__arr" aria-hidden="true">↗</span>
+            <span class="sr-only"> (nouvel onglet)</span>
+          </a>
+        )}
+        <a class="cbtn" href={links.instagram} target="_blank" rel="noopener" data-contact="instagram">
+          <span class="cbtn__k">Profil</span>
+          <span class="cbtn__t">Instagram</span>
+          <span class="cbtn__h">Lives, annonces, offres</span>
+          <span class="cbtn__arr" aria-hidden="true">↗</span>
+          <span class="sr-only"> (nouvel onglet)</span>
+        </a>
+        <a class="cbtn" href={links.youtube} target="_blank" rel="noopener" data-contact="youtube">
+          <span class="cbtn__k">Chaîne</span>
+          <span class="cbtn__t">YouTube</span>
+          <span class="cbtn__h">{links.youtubeHandle}</span>
+          <span class="cbtn__arr" aria-hidden="true">↗</span>
+          <span class="sr-only"> (nouvel onglet)</span>
+        </a>
       </div>
     </div>
   </section>
 </Base>
 
 <style>
-  /* HERO */
-  .hero { border-bottom: 1px solid var(--rule); }
-  .hero__grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: center; padding-block: clamp(3rem, 1.5rem + 6vw, 7.5rem) clamp(3rem, 2rem + 4vw, 6rem); }
-  .hero__eyebrow { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: clamp(1.5rem, 1rem + 2vw, 2.5rem); color: var(--ink-soft); }
+  /* ── HERO ── */
+  .hero { border-bottom: 1px solid var(--rule); position: relative; }
+  .hero__grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: center; padding-block: clamp(2.5rem, 1.5rem + 5vw, 6.5rem) clamp(2rem, 1.5rem + 3vw, 4rem); }
+  .hero__plate { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; padding-bottom: 1rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--ink); max-width: 34rem; }
+  .hero__name { font-family: var(--serif); font-size: var(--step-2); letter-spacing: -0.01em; }
+  .hero__ar { font-size: 1.15rem; color: var(--ink-soft); margin-left: auto; }
+  .hero__eyebrow { margin-bottom: clamp(1.25rem, 1rem + 1.5vw, 2.25rem); }
   .hero h1 { max-width: 11ch; }
   .hero__lede { margin-top: clamp(1.25rem, 1rem + 1vw, 2rem); }
   .hero__cta { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 2.25rem; }
-  .hero__facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 0 2.5rem; margin: 3rem 0 0; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+  .hero__facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 0 2.5rem; margin: 2.75rem 0 0; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
   .hero__facts dd { margin: .3rem 0 0; font-weight: 500; }
-  .hero__fig { background: color-mix(in srgb, var(--paper) 85%, transparent); padding: clamp(1rem, .5rem + 1.5vw, 1.75rem); border: 1px solid var(--rule); }
-  @media (max-width: 900px) {
-    .hero__grid { grid-template-columns: 1fr; }
-    .hero__fig { order: 2; }
-  }
+  .hero__fig { background: color-mix(in srgb, var(--paper) 88%, transparent); padding: clamp(1rem, .5rem + 1.5vw, 1.75rem); border: 1px solid var(--rule); box-shadow: 0 1px 0 var(--rule), 0 30px 60px -40px rgba(12, 26, 54, .35); }
+  .hero__next { display: flex; justify-content: space-between; align-items: center; padding-block: 1rem 1.5rem; text-decoration: none; }
+  .hero__arrow { font-size: 1.25rem; }
+  @media (prefers-reduced-motion: no-preference) { .hero__arrow { animation: nudge 2.4s var(--ease) 2.5s 2; } }
+  @keyframes nudge { 50% { transform: translateY(5px); } }
+  @media (max-width: 900px) { .hero__grid { grid-template-columns: 1fr; } }
   @media (max-width: 520px) {
     .hero__facts { grid-template-columns: 1fr 1fr; gap: 1rem 1.5rem; }
     .hero__cta .btn { flex: 1 1 100%; justify-content: center; }
+    .hero__ar { margin-left: 0; }
   }
 
-  /* DIFFICULTIES */
-  .diff { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); gap: clamp(2rem, 1rem + 5vw, 6rem); }
-  .diff__head { position: sticky; top: 7rem; align-self: start; }
-  .diff__head h2 { font-size: var(--step-3); margin-top: 1rem; max-width: 14ch; }
-  .diff__head .lede { margin-top: 1.25rem; font-size: var(--step-0); }
-  .diff__list { list-style: none; margin: 0; padding: 0; counter-reset: d; }
-  .diff__list li { display: grid; grid-template-columns: 3.5rem 1fr; gap: .25rem 1rem; padding: 1.75rem 0; border-top: 1px solid var(--rule); }
-  .diff__list li:last-child { border-bottom: 1px solid var(--rule); }
-  .diff__n { font-family: var(--mono); font-size: .8rem; color: var(--electric); padding-top: .4rem; grid-row: span 2; }
-  .diff__pain { font-family: var(--serif); font-style: italic; font-size: var(--step-2); line-height: 1.2; }
-  .diff__answer { margin-top: .6rem; color: var(--ink-soft); max-width: 56ch; }
-  @media (max-width: 860px) { .diff { grid-template-columns: 1fr; } .diff__head { position: static; } .diff__list li { grid-template-columns: 2.5rem 1fr; } }
+  /* ── PROF ── */
+  .prof { background: var(--paper); border-bottom: 1px solid var(--rule); }
+  .prof__grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.25fr); gap: clamp(2rem, 1rem + 5vw, 6.5rem); align-items: start; }
+  .portrait { margin: 0; position: sticky; top: 6rem; }
+  .portrait__frame { position: relative; border: 1px solid var(--ink); padding: .75rem; background: var(--ivory); box-shadow: 14px 14px 0 -1px var(--ivory-deep), 14px 14px 0 0 var(--rule-strong); }
+  .portrait svg { width: 100%; height: auto; }
+  .portrait__tag { position: absolute; left: 1.5rem; bottom: 1.5rem; right: 1.5rem; text-align: center; font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; background: var(--ink); color: #eef1f7; padding: .55rem .75rem; }
+  .portrait figcaption { margin-top: 1.75rem; font-size: .85rem; color: var(--muted); display: grid; gap: .3rem; max-width: 40ch; }
+  .prof__text h2 { font-size: var(--step-4); margin: 1rem 0 1.5rem; max-width: 15ch; }
+  .prof__lede { font-family: var(--serif); font-size: var(--step-2); line-height: 1.3; max-width: 32ch; }
+  .facts { margin: 2.5rem 0 0; border-top: 1px solid var(--ink); }
+  .facts div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); }
+  .facts dt { color: var(--ink-soft); font-size: .925rem; }
+  .facts dd { margin: 0; font-weight: 500; }
+  .facts a { color: var(--electric); }
+  .prof__note { margin-top: 1.5rem; font-size: .85rem; color: var(--muted); max-width: 60ch; }
+  @media (max-width: 860px) {
+    .prof__grid { grid-template-columns: 1fr; }
+    .portrait { position: static; max-width: 420px; }
+    .facts div { grid-template-columns: 1fr; gap: .2rem; }
+  }
 
-  /* INDEX */
-  .index-sec { background: var(--paper); border-block: 1px solid var(--rule); }
-  .idx__head h2 { font-size: var(--step-3); margin-top: 1rem; max-width: 18ch; }
-  .idx { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: clamp(2rem, 1rem + 3vw, 3.5rem); border-top: 1px solid var(--ink); }
-  .idx__col { padding: 1.5rem clamp(1rem, .5rem + 1.5vw, 2rem) 0; border-left: 1px solid var(--rule); }
+  /* ── APPROACH ── */
+  .approach__head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem 4rem; align-items: end; }
+  .approach h2 { font-size: var(--step-4); margin-top: 1rem; max-width: 12ch; }
+  .approach__grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(2rem, 1rem + 4vw, 5rem); margin-top: clamp(2.5rem, 2rem + 3vw, 4.5rem); align-items: start; }
+  .approach__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 1px solid rgba(255,255,255,.22); }
+  .approach__list li { padding: 1.5rem 1.5rem 1.75rem 0; border-bottom: 1px solid rgba(255,255,255,.12); }
+  .approach__list li:nth-child(odd) { border-right: 1px solid rgba(255,255,255,.12); }
+  .approach__list li:nth-child(even) { padding-left: 1.5rem; padding-right: 0; }
+  .approach__n { font-family: var(--mono); font-size: .8rem; color: var(--electric-on-dark); }
+  .approach__list h3 { font-size: var(--step-2); margin: .75rem 0 .6rem; color: #f2f4f9; }
+  .approach__list p { color: #c5ccdc; font-size: .975rem; }
+  .fig2 { margin: 0; border: 1px solid rgba(255,255,255,.14); padding: 1.25rem; background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px); background-size: 24px 24px; }
+  .fig2 figcaption { margin-top: .9rem; padding-top: .75rem; border-top: 1px solid rgba(255,255,255,.22); display: flex; gap: 1rem; flex-wrap: wrap; align-items: baseline; color: #c5ccdc; font-size: .9rem; }
+  .fig2 .math { font-size: 1.05rem; color: #eef1f7; }
+  .js .fig2__curve { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .js .fig2.is-in .fig2__curve { animation: draw 1.6s var(--ease) 300ms forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .approach__src { margin-top: 2.5rem; font-size: .8rem; color: #a9b3c9; }
+  @media (prefers-reduced-motion: reduce) { .js .fig2__curve { stroke-dashoffset: 0; animation: none !important; } }
+  @media (max-width: 960px) { .approach__head, .approach__grid { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) {
+    .approach__list { grid-template-columns: 1fr; }
+    .approach__list li, .approach__list li:nth-child(even) { padding: 1.25rem 0 1.5rem; border-right: 0; }
+  }
+
+  /* ── shared section heads ── */
+  .sec-head { margin-bottom: clamp(2rem, 1.5rem + 2.5vw, 4rem); }
+  .sec-head h2 { font-size: var(--step-4); margin: 1rem 0 1rem; max-width: 14ch; }
+  .sec-head--row { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; flex-wrap: wrap; }
+
+  /* ── LEVELS ── */
+  .idx { display: grid; grid-template-columns: 1.3fr 1fr 1fr; border-top: 1px solid var(--ink); }
+  .idx__col { padding: 1.75rem clamp(1rem, .5rem + 1.5vw, 2rem) 2rem; border-left: 1px solid var(--rule); }
   .idx__col:first-child { border-left: 0; padding-left: 0; }
-  .idx__col h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; }
-  .idx__lvl { font-size: var(--step-3); letter-spacing: -0.02em; }
-  .idx__lvl-name { font-family: var(--mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-  .idx ul { list-style: none; margin: 0 0 1.25rem; padding: 0; }
-  .idx li a { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 0; border-top: 1px solid var(--rule); text-decoration: none; }
-  .idx li a:hover span:first-child { color: var(--electric); }
-  .idx__cat { font-family: var(--mono); font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; padding-top: .2rem; }
-  @media (max-width: 900px) { .idx { grid-template-columns: 1fr; } .idx__col { border-left: 0; padding-left: 0; padding-right: 0; padding-bottom: 1.5rem; border-bottom: 1px solid var(--rule); } }
+  .idx__col h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+  .idx__code { font-size: var(--step-4); letter-spacing: -0.03em; line-height: 1; }
+  .idx__name { font-family: var(--mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .idx__note { margin: .6rem 0 1.25rem; font-family: var(--serif); font-style: italic; color: var(--electric); font-size: 1.1rem; }
+  .idx ul { list-style: none; margin: 0; padding: 0; columns: 1; }
+  .idx__col:first-child ul { columns: 2; column-gap: 2rem; }
+  .idx li { padding: .55rem 0; border-top: 1px solid var(--rule); break-inside: avoid; font-size: .975rem; }
+  .formats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: clamp(2rem, 1.5rem + 2vw, 3.5rem); border: 1px solid var(--ink); }
+  .formats > div { padding: 1.5rem; display: grid; gap: .4rem; align-content: start; }
+  .formats > div + div { border-left: 1px solid var(--ink); }
+  .formats__t { font-family: var(--serif); font-size: var(--step-2); line-height: 1.1; }
+  .formats p:not(.label):not(.formats__t) { color: var(--ink-soft); font-size: .95rem; }
+  @media (max-width: 960px) {
+    .idx { grid-template-columns: 1fr; }
+    .idx__col { border-left: 0; padding-inline: 0; border-bottom: 1px solid var(--rule); }
+    .formats { grid-template-columns: 1fr; }
+    .formats > div + div { border-left: 0; border-top: 1px solid var(--ink); }
+  }
+  @media (max-width: 960px) { .idx ul, .idx__col:first-child ul { columns: 2; column-gap: 1.25rem; } .idx li { font-size: .9rem; } }
+  @media (max-width: 340px) { .idx ul, .idx__col:first-child ul { columns: 1; } }
 
-  /* LAB TEASER */
-  .lab-teaser__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: center; }
-  .lab-teaser h2 { font-size: var(--step-4); margin: 1rem 0 1.25rem; max-width: 12ch; }
-  .lab-teaser .lede { margin-bottom: 2rem; }
-  .lab-teaser__fig { margin: 0; border: 1px solid rgba(255,255,255,.14); padding: 1.25rem; background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px); background-size: 24px 24px; }
-  .lab-teaser__fig figcaption { margin-top: .75rem; }
-  @media (max-width: 900px) { .lab-teaser__grid { grid-template-columns: 1fr; } }
+  /* ── VIDEOS ── */
+  .videos { background: var(--paper); border-block: 1px solid var(--rule); }
+  .vid__grid { display: grid; gap: clamp(1.25rem, 1rem + 2vw, 2.5rem); }
+  .vid__feature :global(.vf__btn) { aspect-ratio: 21 / 9; }
+  .vid__feature :global(.vf__title) { font-size: var(--step-4); max-width: 16ch; letter-spacing: -0.02em; }
+  .vid__more { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, .75rem + 1vw, 1.75rem); }
+  .vid__note { margin-top: 2rem; font-size: .8rem; color: var(--muted); }
+  @media (max-width: 960px) {
+    .vid__feature :global(.vf__btn) { aspect-ratio: 16 / 10; }
+    .vid__more { grid-template-columns: 1fr; }
+  }
 
-  /* VIDEOS */
-  .vid__head h2 { font-size: var(--step-3); margin: 1rem 0 1rem; max-width: 18ch; }
-  .vid__grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(1.5rem, 1rem + 3vw, 4rem); margin-top: 2.5rem; align-items: start; }
-  .vid__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
-  .vid__list a { display: grid; gap: .2rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); text-decoration: none; }
-  .vid__t { font-family: var(--serif); font-size: var(--step-1); line-height: 1.25; }
-  .vid__list a:hover .vid__t { color: var(--electric); }
-  @media (max-width: 900px) { .vid__grid { grid-template-columns: 1fr; } }
+  /* ── STUDY ── */
+  .study { border-bottom: 1px solid var(--rule); }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: relative; }
+  .steps::before { content: ''; position: absolute; left: 0; right: 2rem; top: 2.1rem; height: 1px; background: var(--ink); }
+  .steps::after { content: ''; position: absolute; right: 1.5rem; top: calc(2.1rem - 5px); border: 5px solid transparent; border-left: 9px solid var(--ink); }
+  .steps li { position: relative; padding: 0 1.5rem 0 0; display: grid; gap: .75rem; align-content: start; justify-items: start; }
+  .steps__n { width: 4.2rem; height: 4.2rem; display: grid; place-items: center; background: var(--ivory); border: 1px solid var(--ink); border-radius: 50%; font-family: var(--serif); font-size: 2rem; position: relative; z-index: 1; transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
+  .steps li:hover .steps__n { background: var(--ink); color: var(--paper); }
+  .steps h3 { font-size: var(--step-2); margin-top: .75rem; }
+  .steps p { color: var(--ink-soft); font-size: .95rem; max-width: 30ch; }
+  .steps .link-arrow { margin-top: .25rem; font-size: .925rem; }
+  .study__note { margin-top: 3rem; font-size: .85rem; color: var(--muted); }
+  @media (max-width: 960px) {
+    .steps { grid-template-columns: 1fr 1fr; gap: 2.5rem 1.5rem; }
+    .steps::before, .steps::after { display: none; }
+  }
+  @media (max-width: 560px) {
+    .steps { grid-template-columns: 1fr; gap: 0; }
+    .steps li { grid-template-columns: 3.2rem 1fr; column-gap: 1rem; padding: 1.25rem 0; border-top: 1px solid var(--rule); }
+    .steps__n { width: 3rem; height: 3rem; font-size: 1.4rem; grid-row: span 4; }
+    .steps h3 { margin-top: 0; }
+  }
 
-  /* CLOSING */
-  .closing { padding-bottom: var(--section); }
-  .closing__grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 0; border: 1px solid var(--ink); }
-  .closing__student { padding: clamp(1.5rem, 1rem + 3vw, 3.5rem); display: grid; gap: 1.25rem; justify-items: start; }
-  .closing__student h2 { font-size: var(--step-3); max-width: 16ch; }
-  .closing__student p:not(.label) { max-width: 52ch; color: var(--ink-soft); }
-  .closing__insta { padding: clamp(1.5rem, 1rem + 3vw, 3.5rem); border-left: 1px solid var(--ink); display: grid; gap: 1.25rem; align-content: start; justify-items: start; }
-  .closing__q { font-family: var(--serif); font-size: var(--step-2); line-height: 1.25; }
-  @media (max-width: 860px) { .closing__grid { grid-template-columns: 1fr; } .closing__insta { border-left: 0; border-top: 1px solid var(--ink); } }
+  /* ── CONTACT ── */
+  .contact__grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: start; }
+  .contact h2 { font-size: var(--step-4); margin: 1rem 0 1.25rem; max-width: 12ch; }
+  .contact__btns { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.18); }
+  .cbtn { position: relative; display: grid; gap: .3rem; align-content: start; padding: 1.5rem 3.5rem 1.6rem 1.5rem; min-height: 9rem; background: var(--ink); color: #eef1f7; text-decoration: none; transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
+  .cbtn:hover { background: var(--ink-2); color: #fff; }
+  .cbtn__k { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: #a9b3c9; }
+  .cbtn__t { font-family: var(--serif); font-size: var(--step-3); line-height: 1.05; }
+  .cbtn__h { font-size: .9rem; color: #c5ccdc; }
+  .cbtn__arr { position: absolute; right: 1.5rem; top: 1.4rem; font-size: 1.5rem; transition: transform var(--dur) var(--ease); }
+  .cbtn:hover .cbtn__arr { transform: translate(3px, -3px); }
+  .cbtn--primary { grid-column: 1 / -1; background: var(--paper); color: var(--ink); min-height: 11rem; }
+  .cbtn--primary:hover { background: var(--electric-on-dark); color: var(--ink); }
+  .cbtn--primary .cbtn__k { color: var(--electric); }
+  .cbtn--primary:hover .cbtn__k { color: var(--ink); }
+  .cbtn--primary .cbtn__t { font-size: var(--step-4); }
+  .cbtn--primary .cbtn__h { color: var(--ink-soft); font-family: var(--mono); }
+  .cbtn:focus-visible { outline-offset: -4px; }
+  @media (max-width: 960px) { .contact__grid { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) { .contact__btns { grid-template-columns: 1fr; } .cbtn { min-height: 0; } }
 </style>

@@ -13,10 +13,9 @@ import { url } from '../lib/url';
 interface Props {
   title: string;
   description: string;
-  dark?: boolean;
 }
 const { title, description } = Astro.props;
-const fullTitle = title === identity.name ? `${identity.name} — Physique-chimie · Concept de site` : `${title} — ${identity.name} · Concept`;
+const fullTitle = title === identity.name ? `${identity.name} — Professeur de physique-chimie · Concept de site` : `${title} — ${identity.name} · Concept`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL(url('og.png'), Astro.site).href;
 ---
@@ -25,6 +24,7 @@ const ogImage = new URL(url('og.png'), Astro.site).href;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <meta name="robots" content="noindex, nofollow" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
@@ -58,6 +58,18 @@ const ogImage = new URL(url('og.png'), Astro.site).href;
       <slot />
     </main>
     <Footer />
+    <script>
+      // Reveal-on-scroll: content is visible without JS; with reduced motion it is shown immediately.
+      const els = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+        els.forEach((e) => e.classList.add('is-in'));
+      } else {
+        const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+          if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
+        }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+        els.forEach((e) => io.observe(e));
+      }
+    </script>
   </body>
 </html>
 
