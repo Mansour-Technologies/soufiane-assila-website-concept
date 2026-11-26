@@ -339,7 +339,7 @@ const flag = `<svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect wid
 
   /* ───────── LE PROF ───────── */
   .prof__grid { display: grid; gap: clamp(2.5rem, 2rem + 3vw, 5rem); align-items: start; }
-  .prof__photo { position: relative; }
+  .prof__photo { position: relative; order: 2; width: min(86%, 420px); margin-inline: auto; }
   .prof :global(.prof__poster) { aspect-ratio: 4 / 5; border-radius: 4px; box-shadow: 0 30px 60px -30px rgba(10,18,48,.55), 0 0 0 8px #fff; transform: rotate(-1.5deg); }
   .prof :global(.prof__poster .poster__play) { left: .9rem; bottom: .9rem; }
   .prof :global(.prof__poster .poster__img) { transform-origin: 0 0; transform: scale(1.32); object-position: 0 0 !important; }
@@ -359,7 +359,7 @@ const flag = `<svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect wid
   @media (max-width: 480px) { .facts div { grid-template-columns: 1fr; gap: .1rem; } }
   @media (min-width: 900px) {
     .prof__grid { grid-template-columns: minmax(280px, 5fr) 7fr; }
-    .prof__photo { position: sticky; top: 7rem; }
+    .prof__photo { position: sticky; top: 7rem; order: 0; width: auto; margin: 0; }
   }
 
   /* ───────── MÉTHODE ───────── */
