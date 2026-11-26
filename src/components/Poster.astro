@@ -1,0 +1,44 @@
+---
+/**
+ * Official YouTube poster. The image is YouTube's own (hotlinked from i.ytimg.com, never rehosted) and the
+ * poster is always the play control of THAT SAME video: on click it is replaced by a youtube-nocookie iframe.
+ * If the image fails (or YouTube returns its 120px placeholder) a typographic panel takes over — still a play button.
+ */
+import { identity } from '../data/site';
+interface Props {
+  id: string;
+  title: string;
+  img: string;
+  class?: string;
+  position?: string;      // object-position (art direction)
+  eager?: boolean;        // hero/LCP
+  play?: string;          // visible play label
+  meta?: string;          // e.g. "2BAC · 36 min"
+  credit?: 'tl' | 'tr' | 'bl' | 'br' | 'none';
+  fallbackTitle?: string;
+}
+const { id, title, img, class: cls, position = '50% 50%', eager = false, play = 'Lire la vidéo', meta, credit = 'br', fallbackTitle } = Astro.props;
+const creditPos = { tl: 'top:.6rem;left:.75rem', tr: 'top:.6rem;right:.75rem;text-align:right', bl: 'bottom:.6rem;left:.75rem', br: 'bottom:.6rem;right:.75rem;text-align:right', none: 'display:none' }[credit];
+---
+<div class:list={['poster', cls]} data-poster={id} data-title={title}>
+  <button type="button" class="poster__btn" aria-label={`Lire la vidéo officielle : ${title}`}>
+    <img
+      class="poster__img"
+      src={img}
+      alt=""
+      style={`object-position:${position}`}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : 'auto'}
+      decoding={eager ? 'sync' : 'async'}
+      referrerpolicy="strict-origin-when-cross-origin"
+      onerror="this.closest('.poster').classList.add('is-fallback')"
+    />
+    <span class="poster__fallback" aria-hidden="true"><b>Prof Soufiane</b><span>{fallbackTitle ?? title}</span></span>
+    <span class="poster__play" data-play aria-hidden="true">
+      <i><svg viewBox="0 0 24 24" width="16" height="16"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg></i>
+      <span>{play}{meta && <small style="display:block;font-weight:500;opacity:.9">{meta}</small>}</span>
+    </span>
+  </button>
+  <p class="poster__credit" style={creditPos}>Image : vidéo officielle YouTube — {identity.channel}</p>
+  <slot />
+</div>

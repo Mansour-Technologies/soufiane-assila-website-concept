@@ -1,17 +1,12 @@
 ---
-import { nav, identity, links } from '../data/site';
+import { nav, identity, links, voice } from '../data/site';
 import { url } from '../lib/url';
 ---
 <header class="site-header" data-header>
   <div class="wrap bar">
-    <a class="brand" href={url('')} aria-label={`${identity.name} — accueil`}>
-      <span class="brand__mark" aria-hidden="true">
-        <svg viewBox="0 0 32 32" width="32" height="32"><rect x="0.5" y="0.5" width="31" height="31" fill="none" stroke="currentColor"/><path d="M5 22 C 9 22, 10 10, 16 10 S 23 22, 27 22" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="16" cy="10" r="1.6" fill="var(--electric)"/></svg>
-      </span>
-      <span class="brand__text">
-        <span class="brand__name">Soufiane Assila</span>
-        <span class="brand__sub">Physique · Chimie</span>
-      </span>
+    <a class="brand" href={url('')} aria-label={`${identity.shortName} — accueil`}>
+      <span class="brand__script" aria-hidden="true">Prof Soufiane</span>
+      <span class="brand__last" aria-hidden="true">Assila <span class="brand__ar ar" lang="ar">عسيلة</span></span>
     </a>
     <nav class="nav" aria-label="Navigation principale">
       <ul>
@@ -20,6 +15,7 @@ import { url } from '../lib/url';
         ))}
       </ul>
     </nav>
+    <a class="bar__cta" href={links.instagramDm} target="_blank" rel="noopener">Écrire au prof<span class="sr-only"> sur Instagram (nouvel onglet)</span></a>
     <button class="menu-btn" type="button" aria-haspopup="dialog" aria-controls="menu-drawer" aria-expanded="false" data-menu-open>
       <span>Menu</span>
       <span class="menu-btn__icon" aria-hidden="true"><i></i><i></i></span>
@@ -27,7 +23,7 @@ import { url } from '../lib/url';
   </div>
   <dialog class="drawer" id="menu-drawer" aria-label="Menu" data-drawer>
     <div class="drawer__top wrap">
-      <span class="label">Sommaire</span>
+      <span class="drawer__script" aria-hidden="true">Prof Soufiane</span>
       <button class="drawer__close" type="button" data-menu-close>Fermer <span aria-hidden="true">×</span></button>
     </div>
     <nav class="wrap" aria-label="Navigation mobile">
@@ -41,6 +37,7 @@ import { url } from '../lib/url';
           </li>
         ))}
       </ol>
+      <p class="drawer__ar ar" lang="ar" dir="rtl">{voice.fromZero.ar}</p>
       <p class="drawer__foot">
         <a href={links.instagram} rel="noopener" target="_blank">Instagram officiel<span class="sr-only"> (nouvel onglet)</span></a>
         <a href={links.youtube} rel="noopener" target="_blank">YouTube officiel<span class="sr-only"> (nouvel onglet)</span></a>
@@ -52,55 +49,53 @@ import { url } from '../lib/url';
 <style>
   .site-header {
     position: sticky; top: 0; z-index: 40;
-    background: color-mix(in srgb, var(--ivory) 94%, transparent);
-    backdrop-filter: saturate(1.2) blur(6px);
-    border-bottom: 1px solid var(--rule);
+    background: color-mix(in srgb, var(--night) 88%, transparent);
+    backdrop-filter: saturate(1.3) blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,.08);
   }
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 68px; }
-  .brand { display: inline-flex; align-items: center; gap: 0.75rem; text-decoration: none; color: var(--ink); }
-  .brand:hover { color: var(--ink); }
-  .brand__mark { color: var(--ink); }
-  .brand__text { display: grid; line-height: 1.1; }
-  .brand__name { font-family: var(--serif); font-size: 1.3rem; letter-spacing: -0.01em; }
-  .brand__sub { font-family: var(--mono); font-size: 0.625rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  .bar { display: flex; align-items: center; gap: 1.25rem; min-height: 64px; }
+  .brand { display: inline-flex; align-items: baseline; gap: .55rem; text-decoration: none; color: var(--on-night); margin-right: auto; line-height: 1; }
+  .brand__script { font-family: var(--script); color: var(--red-on-dark); font-size: 1.55rem; transform: rotate(-4deg); display: inline-block; }
+  .brand__last { font-family: var(--display); font-weight: 800; font-stretch: 75%; text-transform: uppercase; letter-spacing: .04em; font-size: 1.05rem; display: inline-flex; gap: .45rem; align-items: baseline; }
+  .brand__ar { font-size: .9rem; color: var(--gold); font-weight: 600; }
 
-  .nav ul { display: flex; gap: clamp(0.9rem, 0.4rem + 1vw, 1.75rem); list-style: none; margin: 0; padding: 0; }
-  .nav a { font-size: 0.9rem; font-weight: 500; text-decoration: none; padding-block: 0.5rem; position: relative; color: var(--ink-soft); }
-  .nav a:hover { color: var(--ink); }
-  .nav a.is-current { color: var(--ink); }
-  .nav a.is-current::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--electric); }
+  .nav ul { display: flex; gap: clamp(.8rem, .3rem + 1vw, 1.6rem); list-style: none; margin: 0; padding: 0; }
+  .nav a { font-size: .925rem; font-weight: 600; text-decoration: none; padding-block: .5rem; position: relative; color: var(--on-night-soft); transition: color var(--dur) var(--ease); }
+  .nav a:hover, .nav a.is-current { color: var(--on-night); }
+  .nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 3px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform 350ms var(--ease); }
+  .nav a:hover::after, .nav a.is-current::after { transform: scaleX(1); }
+  .bar__cta { display: inline-flex; align-items: center; min-height: 42px; padding: 0 1rem; border-radius: var(--radius); background: var(--gold); color: var(--night); font-weight: 750; font-size: .9rem; text-decoration: none; white-space: nowrap; }
+  .bar__cta:hover { background: #ffd24d; }
 
-  .menu-btn { display: none; align-items: center; gap: 0.7rem; min-height: 44px; padding: 0 0.25rem 0 0.75rem; background: none; border: 1px solid var(--rule-strong); border-radius: var(--radius); cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+  .menu-btn { display: none; align-items: center; gap: .7rem; min-height: 44px; padding: 0 .4rem 0 .9rem; background: none; border: 1.5px solid rgba(238,241,251,.4); color: var(--on-night); border-radius: var(--radius); cursor: pointer; font-weight: 700; font-size: .9rem; }
   .menu-btn__icon { display: grid; gap: 5px; width: 28px; padding: 0 6px 0 0; }
-  .menu-btn__icon i { display: block; height: 1.5px; background: currentColor; }
-  .menu-btn__icon i:last-child { width: 60%; justify-self: end; }
+  .menu-btn__icon i { display: block; height: 2px; background: currentColor; border-radius: 2px; }
+  .menu-btn__icon i:last-child { width: 60%; justify-self: end; background: var(--gold); }
 
-  @media (max-width: 1120px) {
-    .nav { display: none; }
-    .menu-btn { display: inline-flex; }
-  }
+  @media (max-width: 1180px) { .nav { display: none; } .menu-btn { display: inline-flex; } }
+  @media (max-width: 560px) { .bar__cta { display: none; } .brand__ar { display: none; } }
 
   .drawer {
     margin: 0; padding: 0; border: 0; width: 100%; max-width: none; height: 100dvh; max-height: none;
-    background: var(--ink); color: #eef1f7;
+    background: radial-gradient(90% 50% at 100% 0%, rgba(47,91,255,.35), transparent 70%), var(--night); color: var(--on-night);
   }
-  .drawer::backdrop { background: rgba(12, 26, 54, 0.4); }
-  .drawer[open] { animation: drawer-in 280ms var(--ease); }
-  @keyframes drawer-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
-  .drawer__top { display: flex; justify-content: space-between; align-items: center; min-height: 68px; border-bottom: 1px solid rgba(255,255,255,.12); }
-  .drawer .label { color: #a9b3c9; }
-  .drawer__close { background: none; border: 1px solid rgba(255,255,255,.35); color: inherit; min-height: 44px; padding: 0 1rem; border-radius: var(--radius); cursor: pointer; font-weight: 600; }
+  .drawer::backdrop { background: rgba(3, 8, 32, 0.5); }
+  .drawer[open] { animation: drawer-in 320ms var(--ease); }
+  @keyframes drawer-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+  .drawer__top { display: flex; justify-content: space-between; align-items: center; min-height: 64px; border-bottom: 1px solid rgba(255,255,255,.1); }
+  .drawer__script { font-family: var(--script); color: var(--red-on-dark); font-size: 1.6rem; transform: rotate(-4deg); }
+  .drawer__close { background: none; border: 1.5px solid rgba(255,255,255,.4); color: inherit; min-height: 44px; padding: 0 1rem; border-radius: var(--radius); cursor: pointer; font-weight: 700; }
   .drawer__close span { font-size: 1.25rem; margin-left: .35rem; }
-  .drawer__list { list-style: none; margin: 0; padding: 1rem 0; }
+  .drawer__list { list-style: none; margin: 0; padding: .75rem 0; counter-reset: d; }
   .drawer__list a {
-    display: flex; align-items: baseline; gap: 1rem; padding: 0.85rem 0;
-    font-family: var(--serif); font-size: clamp(1.75rem, 1.2rem + 3vw, 2.5rem); line-height: 1.1; text-decoration: none; color: #eef1f7;
+    display: flex; align-items: baseline; gap: 1rem; padding: .7rem 0;
+    font-family: var(--display); font-weight: 800; font-stretch: 78%; text-transform: uppercase; font-size: clamp(2rem, 1.4rem + 3vw, 2.75rem); line-height: 1; text-decoration: none; color: var(--on-night);
     border-bottom: 1px solid rgba(255,255,255,.08);
   }
-  .drawer__list a:hover { color: var(--electric-on-dark); }
-  .drawer__num { font-family: var(--mono); font-size: 0.75rem; color: #8c97b0; letter-spacing: .1em; min-width: 2ch; }
-  .drawer__foot { display: flex; gap: 1.5rem; flex-wrap: wrap; padding: 1.5rem 0 2rem; font-size: .95rem; }
-  .drawer :focus-visible { outline-color: var(--electric-on-dark); }
+  .drawer__list a:hover { color: var(--gold); }
+  .drawer__num { font-family: var(--hand); font-weight: 700; font-size: 1rem; color: var(--gold); min-width: 2ch; }
+  .drawer__ar { margin-top: 1.5rem; font-size: 1.35rem; color: var(--gold); text-align: right; }
+  .drawer__foot { display: flex; gap: 1.5rem; flex-wrap: wrap; padding: 1.25rem 0 2rem; font-size: .95rem; }
 </style>
 
 <script>
@@ -141,6 +136,6 @@ import { url } from '../lib/url';
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
     spy.forEach((a) => { const t = document.getElementById(a.dataset.spy!); if (t) io.observe(t); });
-    window.matchMedia('(min-width: 1121px)').addEventListener('change', (m) => { if (m.matches && drawer.open) close(); });
+    window.matchMedia('(min-width: 1181px)').addEventListener('change', (m) => { if (m.matches && drawer.open) close(); });
   }
 </script>

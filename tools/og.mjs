@@ -1,30 +1,35 @@
-// Renders the original Open Graph image (1200x630) to public/og.png
+// Renders the original Open Graph image (1200x630) to public/og.png — typographic, no photo of the teacher.
 import { chromium } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 const f = (p) => 'data:font/woff2;base64,' + readFileSync(resolve('node_modules', p)).toString('base64');
-let wave = '';
-for (let x = 0; x <= 520; x += 4) wave += `${x ? 'L' : 'M'}${x},${(80 - 56 * Math.sin((2 * Math.PI * x) / 200)).toFixed(1)} `;
-const html = `<!doctype html><html><head><style>
-@font-face{font-family:N;src:url(${f('@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2')})}
-@font-face{font-family:N;font-style:italic;src:url(${f('@fontsource-variable/newsreader/files/newsreader-latin-opsz-italic.woff2')})}
-@font-face{font-family:M;src:url(${f('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2')})}
+const html = `<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:B;font-weight:200 800;font-stretch:75% 100%;src:url(${f('@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2')})}
+@font-face{font-family:K;src:url(${f('@fontsource/kaushan-script/files/kaushan-script-latin-400-normal.woff2')})}
+@font-face{font-family:H;src:url(${f('@fontsource/kalam/files/kalam-latin-700-normal.woff2')})}
+@font-face{font-family:C;font-weight:200 1000;src:url(${f('@fontsource-variable/cairo/files/cairo-arabic-wght-normal.woff2')})}
 *{margin:0;box-sizing:border-box}
-body{width:1200px;height:630px;background:#f5f1e6;color:#0c1a36;font-family:N;position:relative;overflow:hidden;
-background-image:linear-gradient(rgba(12,26,54,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(12,26,54,.08) 1px,transparent 1px),linear-gradient(rgba(12,26,54,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(12,26,54,.04) 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px}
-.top{position:absolute;top:0;left:0;right:0;height:54px;background:#0c1a36;color:#cfd6e6;font-family:M;font-size:17px;display:flex;align-items:center;padding:0 64px;letter-spacing:.03em}
-.lab{position:absolute;top:110px;left:64px;font-family:M;font-size:19px;letter-spacing:.12em;text-transform:uppercase;color:#3d4a63}
-h1{position:absolute;top:150px;left:60px;font-weight:400;font-size:112px;line-height:1;letter-spacing:-.03em;width:760px}
-h1 em{color:#2346d8}
-.name{position:absolute;bottom:56px;left:64px;font-size:34px}
-.name small{display:block;font-family:M;font-size:16px;letter-spacing:.12em;color:#5b6579;margin-top:6px;text-transform:uppercase}
-svg{position:absolute;right:56px;bottom:120px}
+body{width:1200px;height:630px;background:radial-gradient(60% 70% at 85% 20%,rgba(47,91,255,.45),transparent 70%),radial-gradient(50% 50% at 0% 100%,rgba(217,35,46,.3),transparent 70%),#070f2b;color:#eef1fb;font-family:B;position:relative;overflow:hidden}
+.top{position:absolute;top:0;left:0;right:0;height:52px;background:#030820;color:#b9c2e0;font-size:18px;display:flex;align-items:center;gap:12px;padding:0 64px}
+.top i{width:9px;height:9px;border-radius:50%;background:#ffc21a}
+.k{position:absolute;top:104px;left:64px;font-family:H;font-weight:700;font-size:30px;color:#ffc21a}
+.p{position:absolute;top:140px;left:60px;font-family:K;font-size:84px;color:#ff6a71;transform:rotate(-6deg)}
+h1{position:absolute;top:236px;left:60px;font-weight:800;font-stretch:75%;font-size:150px;line-height:.84;text-transform:uppercase}
+h1 span{color:#ffc21a;display:block}
+.ar{position:absolute;right:64px;top:150px;font-family:C;font-weight:700;font-size:54px;color:#eef1fb;direction:rtl;text-align:right;line-height:1.5}
+.ar small{display:block;font-size:30px;color:#b9c2e0}
+.lv{position:absolute;right:64px;bottom:64px;display:flex;gap:14px}
+.lv b{font-weight:800;font-stretch:80%;font-size:34px;background:#ffc21a;color:#070f2b;padding:4px 14px;transform:rotate(-3deg)}
+.lv b.r{background:#d9232e;color:#fff}
+svg{position:absolute;left:30px;top:200px}
 </style></head><body>
-<div class="top">◇ CONCEPT DE SITE — DÉMONSTRATION NON OFFICIELLE · proposé par Mansour Technologies</div>
-<div class="lab">Physique-chimie · 3AC · 1BAC · 2BAC</div>
-<h1>La physique-chimie, enfin <em>comprise.</em></h1>
-<div class="name">Prof Soufiane Assila<small>Enseignant de physique et chimie · Collège &amp; bac</small></div>
-<svg width="360" height="170" viewBox="0 0 520 170"><line x1="0" y1="80" x2="520" y2="80" stroke="#0c1a36"/><path d="${wave}" fill="none" stroke="#0c1a36" stroke-width="3"/><circle cx="300" cy="80" r="7" fill="#2346d8"/></svg>
+<div class="top"><i></i>Concept de site internet proposé par Mansour Technologies — Démonstration non officielle</div>
+<svg width="760" height="330" viewBox="0 0 400 160"><ellipse cx="200" cy="80" rx="190" ry="58" fill="none" stroke="#ffc21a" stroke-dasharray="3 7" opacity=".5"/><circle cx="388" cy="70" r="5" fill="#ffc21a"/></svg>
+<div class="k">Cours · Astuces · Motivation</div>
+<div class="p">Prof</div>
+<h1>Soufiane<span>Assila</span></h1>
+<div class="ar">الأستاذ عسيلة<small>الفيزياء والكيمياء</small></div>
+<div class="lv"><b>3AC</b><b>1BAC</b><b class="r">2BAC</b></div>
 </body></html>`;
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 1200, height: 630 } });

@@ -3,14 +3,18 @@ import Base from '../layouts/Base.astro';
 import { url } from '../lib/url';
 ---
 <Base title="Page introuvable" description="Cette page n’existe pas.">
-  <section class="wrap section nf">
-    <p class="label label--accent">Erreur 404</p>
-    <h1>Cette page s’est <em>diffractée.</em></h1>
-    <p class="lede">L’adresse demandée n’existe pas ou a été déplacée.</p>
-    <p class="nf__cta"><a class="btn" href={url('')}>Retour à l’accueil</a> <a class="btn btn--ghost" href={url('#contact')}>Contact</a></p>
+  <section class="studio section nf">
+    <div class="wrap">
+      <p class="kicker">Erreur 404</p>
+      <h1 class="nf__h">Cette page n’est pas <span>au programme.</span></h1>
+      <p class="lede">L’adresse demandée n’existe pas ou a été déplacée.</p>
+      <p class="nf__cta"><a class="btn" href={url('')}>Retour à l’accueil</a> <a class="btn btn--ghost" href={url('#contact')}>Contact</a></p>
+    </div>
   </section>
 </Base>
 <style>
-  .nf h1 { font-size: var(--step-4); margin: 1rem 0; max-width: 14ch; }
-  .nf__cta { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 2rem; }
+  .nf { min-height: 70svh; }
+  .nf__h { font-size: var(--step-4); text-transform: uppercase; font-stretch: 78%; margin: 1rem 0; max-width: 14ch; }
+  .nf__h span { color: var(--gold); }
+  .nf__cta { display: flex; gap: .9rem; flex-wrap: wrap; margin-top: 2rem; }
 </style>

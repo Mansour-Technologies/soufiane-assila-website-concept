@@ -1,20 +1,20 @@
 ---
-import '@fontsource-variable/newsreader/opsz.css';
-import '@fontsource-variable/newsreader/opsz-italic.css';
-import '@fontsource-variable/instrument-sans/wght.css';
-import '@fontsource-variable/jetbrains-mono/wght.css';
-import '@fontsource/noto-naskh-arabic/arabic-400.css';
+import '@fontsource-variable/bricolage-grotesque/standard.css';
+import '@fontsource/kaushan-script/latin-400.css';
+import '@fontsource/kalam/latin-700.css';
+import '@fontsource-variable/cairo/wght.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { identity, notice, theme } from '../data/site';
+import { identity, notice, theme, posters } from '../data/site';
 import { url } from '../lib/url';
 
 interface Props {
   title: string;
   description: string;
+  preloadHero?: boolean;
 }
-const { title, description } = Astro.props;
+const { title, description, preloadHero = false } = Astro.props;
 const fullTitle = title === identity.name ? `${identity.name} — Professeur de physique-chimie · Concept de site` : `${title} — ${identity.name} · Concept`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL(url('og.png'), Astro.site).href;
@@ -28,8 +28,10 @@ const ogImage = new URL(url('og.png'), Astro.site).href;
     <meta name="robots" content="noindex, nofollow" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content={theme.colorMidnight} />
+    <meta name="theme-color" content={theme.colorNight} />
     <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+    <link rel="preconnect" href="https://i.ytimg.com" />
+    {preloadHero && <link rel="preload" as="image" href={posters.hero.img} fetchpriority="high" />}
     <link rel="canonical" href={canonical} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
@@ -39,7 +41,7 @@ const ogImage = new URL(url('og.png'), Astro.site).href;
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Concept de site — Soufiane Assila, physique-chimie. Démonstration non officielle." />
+    <meta property="og:image:alt" content="Concept de site — Prof Soufiane Assila, physique-chimie. Démonstration non officielle." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
@@ -59,6 +61,8 @@ const ogImage = new URL(url('og.png'), Astro.site).href;
     </main>
     <Footer />
     <script>
+      import { initPosters } from '../lib/posters';
+      initPosters();
       // Reveal-on-scroll: content is visible without JS; with reduced motion it is shown immediately.
       const els = document.querySelectorAll<HTMLElement>('[data-reveal]');
       if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
@@ -75,15 +79,15 @@ const ogImage = new URL(url('og.png'), Astro.site).href;
 
 <style>
   .demo-notice {
-    background: var(--ink);
-    color: #cfd6e6;
-    font-family: var(--mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.04em;
+    background: #030820;
+    color: var(--on-night-soft);
+    font-size: 0.75rem;
+    letter-spacing: 0.01em;
     line-height: 1.4;
-    padding-block: 0.55rem;
+    padding-block: 0.5rem;
+    border-bottom: 1px solid rgba(255,255,255,.08);
   }
   .demo-notice__inner { display: flex; gap: 0.6rem; align-items: center; }
-  .demo-notice__dot { width: 6px; height: 6px; flex: none; border: 1px solid var(--electric-on-dark); transform: rotate(45deg); }
+  .demo-notice__dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--gold); }
   main:focus { outline: none; }
 </style>
