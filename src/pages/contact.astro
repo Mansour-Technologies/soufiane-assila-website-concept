@@ -1,0 +1,107 @@
+---
+import Base from '../layouts/Base.astro';
+import { links } from '../data/site';
+---
+<Base title="Contact" description="Contacter Prof Soufiane Assila via ses chaînes officielles Instagram et YouTube.">
+  <header class="page-head">
+    <div class="wrap">
+      <span class="label label--accent">Contact</span>
+      <h1>Une question sur un cours ou une inscription ?</h1>
+      <p class="lede">Le professeur communique les offres et les modalités d’inscription sur son compte Instagram officiel.</p>
+    </div>
+  </header>
+
+  <section class="wrap section--tight contact">
+    <div class="channels">
+      <a class="ch" href={links.instagram} target="_blank" rel="noopener">
+        <span class="label">Canal principal</span>
+        <span class="ch__t">Instagram</span>
+        <span class="ch__h">{links.instagramHandle}</span>
+        <span class="ch__d">Offres, inscriptions, lives et annonces.</span>
+        <span class="ch__go" aria-hidden="true">↗</span>
+        <span class="sr-only">(nouvel onglet)</span>
+      </a>
+      <a class="ch" href={links.youtube} target="_blank" rel="noopener">
+        <span class="label">Bibliothèque</span>
+        <span class="ch__t">YouTube</span>
+        <span class="ch__h">{links.youtubeHandle}</span>
+        <span class="ch__d">Cours complets et corrections, en accès libre.</span>
+        <span class="ch__go" aria-hidden="true">↗</span>
+        <span class="sr-only">(nouvel onglet)</span>
+      </a>
+    </div>
+
+    <div class="demo-form">
+      <p class="label">Formulaire <span class="demo-tag">démonstration — n’envoie rien</span></p>
+      <h2>À quoi pourrait ressembler une demande d’information.</h2>
+      <form data-demo-form novalidate>
+        <div class="field">
+          <label for="f-level">Niveau</label>
+          <select id="f-level" class="input" required>
+            <option value="">Choisir…</option>
+            <option>3ᵉ année collège</option>
+            <option>1ʳᵉ année bac</option>
+            <option>2ᵉ année bac</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-topic">Sujet</label>
+          <select id="f-topic" class="input" required>
+            <option value="">Choisir…</option>
+            <option>Question sur un chapitre</option>
+            <option>Informations sur les offres</option>
+            <option>Autre</option>
+          </select>
+        </div>
+        <div class="field field--full">
+          <label for="f-msg">Message</label>
+          <textarea id="f-msg" class="input" rows="4" maxlength="600" required placeholder="Votre question…"></textarea>
+        </div>
+        <p class="hint field--full">Aucune donnée n’est collectée ni transmise : ce formulaire illustre seulement le parcours. Aucun nom, téléphone ou e-mail n’est demandé.</p>
+        <div class="field--full"><button class="btn" type="submit">Simuler l’envoi</button></div>
+        <p class="result field--full" role="status" aria-live="polite" data-result></p>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(2rem, 1rem + 4vw, 5rem); padding-bottom: var(--section); }
+  .channels { display: grid; align-content: start; border-top: 1px solid var(--ink); }
+  .ch { position: relative; display: grid; gap: .3rem; padding: 1.75rem 3rem 1.75rem 0; border-bottom: 1px solid var(--rule); text-decoration: none; }
+  .ch__t { font-family: var(--serif); font-size: var(--step-3); line-height: 1; margin-top: .3rem; }
+  .ch__h { font-family: var(--mono); font-size: .875rem; color: var(--electric); }
+  .ch__d { color: var(--ink-soft); }
+  .ch__go { position: absolute; right: 0; top: 1.75rem; font-size: 1.5rem; transition: transform var(--dur) var(--ease); }
+  .ch:hover .ch__go { transform: translate(3px, -3px); }
+  .demo-form { border: 1px solid var(--ink); background: var(--paper); padding: clamp(1.25rem, 1rem + 2vw, 2.5rem); }
+  .demo-form h2 { font-size: var(--step-2); margin: 1rem 0 1.5rem; max-width: 26ch; }
+  form { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+  .field--full { grid-column: 1 / -1; }
+  .hint { font-size: .85rem; color: var(--muted); }
+  .result:empty { display: none; }
+  .result { padding: .9rem 1rem; border-left: 2px solid var(--electric); background: var(--electric-soft); }
+  .result.is-error { border-left-color: var(--signal); background: #f6e6df; }
+  @media (max-width: 860px) { .contact { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { form { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-demo-form]')!;
+  const out = form.querySelector<HTMLElement>('[data-result]')!;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const invalid = Array.from(form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[required]')).filter((f) => !f.value.trim());
+    form.querySelectorAll('[aria-invalid]').forEach((f) => f.removeAttribute('aria-invalid'));
+    if (invalid.length) {
+      invalid.forEach((f) => f.setAttribute('aria-invalid', 'true'));
+      out.className = 'result field--full is-error';
+      out.textContent = 'Veuillez compléter le niveau, le sujet et le message.';
+      invalid[0].focus();
+      return;
+    }
+    out.className = 'result field--full';
+    out.textContent = 'Démonstration : aucun message n’a été envoyé. Pour joindre le professeur, utilisez son compte Instagram officiel.';
+    form.reset();
+  });
+</script>

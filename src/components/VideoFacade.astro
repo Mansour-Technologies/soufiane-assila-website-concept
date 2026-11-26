@@ -1,0 +1,59 @@
+---
+/** Click-to-load official YouTube embed (youtube-nocookie). No thumbnail is rehosted or hotlinked. */
+interface Props { id: string; title: string; level?: string }
+const { id, title, level } = Astro.props;
+---
+<div class="vf" data-video={id} data-title={title}>
+  <button type="button" class="vf__btn" aria-label={`Lire la vidéo officielle : ${title}`}>
+    <span class="vf__grid" aria-hidden="true"></span>
+    <span class="vf__top">
+      <span class="label">Vidéo officielle · YouTube</span>
+      {level && <span class="label">{level}</span>}
+    </span>
+    <span class="vf__title">{title}</span>
+    <span class="vf__play" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>
+      Lire
+    </span>
+  </button>
+  <p class="vf__meta">
+    Lecture via youtube-nocookie.com, chargée uniquement au clic.
+    <a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener">Ouvrir sur YouTube<span class="sr-only"> (nouvel onglet)</span></a>
+  </p>
+</div>
+
+<style>
+  .vf__btn {
+    position: relative; display: grid; align-content: space-between; gap: 2rem; width: 100%; aspect-ratio: 16 / 9;
+    padding: clamp(1rem, .6rem + 2vw, 2rem); text-align: left; cursor: pointer;
+    background: var(--ink); color: #eef1f7; border: 0; border-radius: var(--radius); overflow: hidden;
+  }
+  .vf__grid { position: absolute; inset: 0; opacity: .5; background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px); background-size: 28px 28px; }
+  .vf__top { position: relative; display: flex; justify-content: space-between; gap: 1rem; }
+  .vf__top .label { color: #a9b3c9; }
+  .vf__title { position: relative; font-family: var(--serif); font-size: clamp(1.25rem, 1rem + 1.4vw, 2rem); line-height: 1.12; max-width: 26ch; }
+  .vf__play { position: relative; display: inline-flex; align-items: center; gap: .6rem; justify-self: start; font-weight: 600; border: 1px solid rgba(255,255,255,.45); padding: .55rem 1rem .55rem .75rem; border-radius: var(--radius); transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
+  .vf__btn:hover .vf__play { background: var(--electric-on-dark); color: var(--ink); border-color: var(--electric-on-dark); }
+  .vf__btn:focus-visible { outline-offset: 4px; }
+  .vf__meta { margin-top: .6rem; font-size: .8125rem; color: var(--muted); display: flex; gap: .75rem; flex-wrap: wrap; justify-content: space-between; }
+  .vf :global(iframe) { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; background: var(--ink); }
+  @media (max-width: 480px) { .vf__btn { gap: 1rem; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-video]').forEach((el) => {
+    const btn = el.querySelector('button');
+    btn?.addEventListener('click', () => {
+      const id = el.dataset.video!;
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
+      f.title = el.dataset.title || 'Vidéo YouTube';
+      f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      f.allowFullscreen = true;
+      f.loading = 'lazy';
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      btn.replaceWith(f);
+      f.focus();
+    });
+  });
+</script>
