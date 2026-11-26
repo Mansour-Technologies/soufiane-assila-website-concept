@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 const WIDTHS = [320, 375, 390, 430, 768, 1024, 1440, 1920];
 const NOTICE = 'Concept de site internet proposé par Mansour Technologies — Démonstration non officielle.';
-const SECTIONS = ['professeur', 'approche', 'niveaux', 'videos', 'etudier', 'contact'];
+const SECTIONS = ['professeur', 'methode', 'niveaux', 'videos', 'etudier', 'contact'];
 const VERIFIED_HOSTS = ['www.instagram.com', 'ig.me', 'www.youtube.com', 'mansourtechnologies.com', 'wa.me'];
 const REMOVED = ['cours/', 'cours/dipole-rc/', 'laboratoire/', 'espace-eleve/', 'ressources/', 'a-propos/', 'contact/'];
 
@@ -24,10 +24,13 @@ test('home: loads, notice, noindex, attribution, no console errors, no missing a
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
   await expect(page.locator('footer a[href="https://mansourtechnologies.com/"]')).toContainText('Concept digital proposé par Mansour Technologies.');
   await expect(page.locator('h1')).toHaveCount(1);
-  await expect(page.locator('h1')).toContainText('La physique-chimie, enfin comprise.');
+  await expect(page.locator('h1')).toHaveText(/Prof\s*Soufiane\s*Assila/i);
   await expect(page.locator('.hero')).not.toContainText('Mansour');
   for (const id of SECTIONS) await expect(page.locator(`#${id}`)).toHaveCount(1);
-  await expect(page.locator('.portrait')).toContainText('Photo officielle — à fournir / sur validation');
+  // his face is central: the hero poster is an official YouTube image, credited
+  await expect(page.locator('.hero .poster__img')).toHaveAttribute('src', /^https:\/\/i\.ytimg\.com\/vi\/hdUMBVEEjJE\//);
+  await expect(page.locator('.hero .poster__credit')).toHaveText('Image : vidéo officielle YouTube — Soufiane Assila');
+  expect(await page.locator('.hero .poster__img').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(400);
   expect(await page.locator('a[href="#"]').count()).toBe(0);
   // scroll the whole page (reveals, lazy work) then check nothing was stored
   await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 30)); } });
@@ -92,13 +95,42 @@ test('contact & social links: https, verified domains, new tab, rel noopener', a
   expect(await page.content()).not.toMatch(/0[67]\d{8}|wa\.me/);
 });
 
-test('YouTube facades load youtube-nocookie iframe only on click', async ({ page }) => {
+test('hero poster is a button that loads the youtube-nocookie iframe of the same video on click', async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('[data-video]')).toHaveCount(4);
+  const btn = page.locator('.hero [data-poster="hdUMBVEEjJE"] button.poster__btn');
+  await expect(btn).toHaveAttribute('aria-label', /^Lire la vidéo officielle : Mouvement des planètes/);
   await expect(page.locator('iframe')).toHaveCount(0);
-  await page.locator('[data-video="OtBGhMTDc4o"] button').click();
+  await btn.focus();
+  await page.keyboard.press('Enter');
+  const f = page.locator('.hero iframe');
+  await expect(f).toHaveCount(1);
+  await expect(f).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\/hdUMBVEEjJE\?autoplay=1/);
+});
+
+test('every official poster plays its own video, only on click', async ({ page }) => {
+  await page.goto('./');
+  const posters = page.locator('[data-poster]');
+  await expect(posters).toHaveCount(8);
+  await expect(page.locator('iframe')).toHaveCount(0);
+  for (const id of await posters.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.poster!))) {
+    const img = page.locator(`[data-poster="${id}"] .poster__img`);
+    await expect(img).toHaveAttribute('src', new RegExp(`^https://i\\.ytimg\\.com/vi/${id.replace(/[-]/g, '\\-')}/`));
+    await expect(page.locator(`[data-poster="${id}"] button`)).toHaveAttribute('aria-label', /^Lire la vidéo officielle : /);
+  }
+  await page.locator('[data-poster="kGuM9v01myM"] button').click();
   await expect(page.locator('iframe')).toHaveCount(1);
-  await expect(page.locator('iframe')).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\/OtBGhMTDc4o/);
+  await expect(page.locator('iframe')).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\/kGuM9v01myM/);
+});
+
+test('poster fallback: if YouTube images fail, a typographic panel replaces them and still plays', async ({ page }) => {
+  await page.route(/i\.ytimg\.com/, (r) => r.abort());
+  await page.goto('./');
+  const hero = page.locator('.hero [data-poster]');
+  await expect(hero).toHaveClass(/is-fallback/);
+  await expect(hero.locator('.poster__fallback')).toBeVisible();
+  await expect(hero.locator('.poster__img')).toBeHidden();
+  await hero.locator('button').click();
+  await expect(page.locator('.hero iframe')).toHaveAttribute('src', /youtube-nocookie\.com\/embed\/hdUMBVEEjJE/);
 });
 
 test('no horizontal overflow at target widths', async ({ page }) => {

@@ -28,6 +28,8 @@ const jobs = [
   ['desktop-contact', '', D, {}, async (p) => { await p.locator('#contact').scrollIntoViewIfNeeded(); await p.waitForTimeout(1200); }],
   ['mobile-contact', '', M, {}, async (p) => { await p.locator('#contact').scrollIntoViewIfNeeded(); await p.waitForTimeout(1200); }],
   ['desktop-professeur', '', D, {}, async (p) => { await p.evaluate(() => document.getElementById('professeur').scrollIntoView()); await p.waitForTimeout(1200); }],
+  ['mobile-professeur', '', M, {}, async (p) => { await p.evaluate(() => document.getElementById('professeur').scrollIntoView()); await p.waitForTimeout(1200); }],
+  ['desktop-methode', '', D, {}, async (p) => { await p.evaluate(() => document.getElementById('methode').scrollIntoView()); await p.waitForTimeout(1200); }],
   ['desktop-videos', '', D, {}, async (p) => { await p.evaluate(() => document.getElementById('videos').scrollIntoView()); await p.waitForTimeout(1200); }],
 ];
 
